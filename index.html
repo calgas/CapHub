@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="3.1.0">
+<meta name="app-version" content="3.2.0">
 <meta name="description" content="CapHub — winding, potting, zinc and discharge calculations for metallised film capacitors.">
 <title>CapHub</title>
 <meta name="theme-color" content="#0E1726">
@@ -1167,7 +1167,7 @@ const AppPrompts = (function () {
 
 const SPIRAL = 'M50.00 39.50 L51.21 39.40 L52.44 39.44 L53.67 39.62 L54.90 39.95 L56.10 40.43 L57.25 41.05 L58.34 41.81 L59.34 42.70 L60.25 43.72 L61.05 44.85 L61.72 46.08 L62.26 47.39 L62.64 48.78 L62.87 50.22 L62.93 51.70 L62.82 53.20 L62.53 54.69 L62.07 56.15 L61.44 57.57 L60.64 58.93 L59.68 60.20 L58.56 61.36 L57.31 62.41 L55.92 63.31 L54.43 64.05 L52.84 64.63 L51.18 65.03 L49.47 65.24 L47.72 65.24 L45.97 65.05 L44.23 64.66 L42.52 64.06 L40.89 63.26 L39.33 62.27 L37.89 61.10 L36.57 59.76 L35.40 58.26 L34.41 56.62 L33.60 54.86 L32.98 53.00 L32.59 51.07 L32.41 49.08 L32.46 47.06 L32.74 45.05 L33.25 43.06 L34.00 41.13 L34.97 39.28 L36.15 37.53 L37.54 35.92 L39.12 34.46 L40.87 33.18 L42.77 32.10 L44.79 31.23 L46.93 30.59 L49.14 30.20 L51.39 30.06 L53.67 30.18 L55.94 30.56 L58.17 31.20 L60.33 32.10 L62.39 33.25 L64.33 34.64 L66.10 36.25 L67.70 38.06 L69.08 40.07 L70.24 42.23 L71.16 44.53 L71.81 46.94 L72.18 49.42 L72.28 51.95 L72.08 54.49 L71.59 57.01 L70.81 59.48 L69.75 61.87 L68.41 64.13 L66.82 66.24 L64.98 68.17 L62.92 69.89 L60.66 71.38 L58.23 72.60 L55.66 73.56 L52.97 74.21 L50.21 74.56 L47.41 74.60 L44.61 74.31 L41.84 73.71 L39.13 72.78 L36.53 71.55 L34.08 70.02 L31.79 68.21 L29.72 66.14 L27.88 63.83 L26.30 61.30 L25.01 58.60 L24.03 55.76 L23.38 52.80 L23.06 49.76 L23.10 46.70 L23.48 43.63 L24.21 40.61 L25.29 37.68 L26.70 34.87 L28.43 32.22 L30.46 29.77 L32.78 27.55 L35.34 25.60 L38.13 23.95 L41.10 22.61 L44.22 21.61 L47.46 20.97 L50.77 20.70 L54.10 20.81 L57.42 21.30 L60.69 22.16 L63.85 23.40 L66.86 25.00 L69.69 26.94 L72.30 29.20 L74.65 31.76 L76.70 34.58 L78.43 37.64 L79.81 40.89 L80.82 44.29 L81.43 47.80 L81.65 51.38 L81.46 54.98 L80.85 58.56 L79.85 62.06 L78.44 65.44 L76.65 68.66 L74.49 71.67 L71.99 74.42 L69.18 76.90 L66.10 79.04 L62.77 80.83 L59.25 82.24 L55.56 83.25 L51.77 83.84 L47.92 83.99 L44.06 83.70 L40.23 82.98 L36.50 81.81 L32.90 80.23 L29.49 78.23 L26.31 75.86 L23.40 73.12 L20.82 70.06 L18.59 66.70 L16.74 63.10 L15.31 59.30 L14.31 55.33 L13.77 51.27 L13.69 47.14 L14.08 43.02 L14.94 38.94 L16.26 34.98 L18.03 31.17 L20.23 27.57 L22.84 24.23 L25.82 21.19 L29.15 18.50 L32.77 16.19 L36.65 14.29 L40.74 12.85 L44.98 11.87 L49.33 11.38 L53.72 11.38 L58.10 11.88 L62.42 12.89 L66.61 14.38 L70.63 16.34 L74.41 18.76 L77.91 21.60 L81.07 24.84 L83.86 28.43 L86.24 32.32 L88.17 36.48 L89.62 40.85 L90.57 45.38 L91.00 50.00';
 /* CapHub 3.0 — core: storage, settings, API, lock, films, small UI helpers */
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.2.0';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzUAHe79SOXduuLaVqEnpmVrzRAaiGnuB_5k4cIvqRhHgwCd3vmpyA3eExYrIgaviLTHg/exec';
 const E = window.CapEngine;
 const KEY = 'caphub3_';
@@ -1541,27 +1541,63 @@ const Stage = (function () {
     const sp = parts.sp;
     if (sp.type === 'flat') { const b = sp.box; return { r: Math.max(b.h, b.w) / 2 + 1, h: b.l + 1, y0: -1 }; }
     const c = parts.canDims;
-    if (c && opts.can) return { r: c.Rc + c.tw, h: Math.max(c.hc, parts.top), y0: -c.tb };
-    return { r: parts.rO, h: parts.top, y0: 0 };
+    if (c && opts.can) return { r: c.Rc + c.tw, h: Math.max(c.hc, parts.stackTop), y0: -c.tb };
+    return { r: parts.rO, h: parts.stackTop, y0: 0 };
   }
   function buildWinding(sp) {
     const H = sp.h, zt = sp.zinc > 0 ? sp.zinc : 0.15, gap = sp.gap || 0;
     const rc = sp.core / 2, rci = Math.max(0.25, rc - Math.max(0.5, rc * 0.14));
     const yb = gap + zt, yt = yb + H, top = yt + zt;
     const last = sp.stages[sp.stages.length - 1], rW = last.r1 + (last.wrap || 0), rO = rW + (sp.cover || 0);
-    Object.assign(parts, { H, zt, gap, rc, rci, yb, yt, top, rW, rO });
+    // stacked elements: ele. 1 at the bottom, the rest one ele. gap apart
+    const n = Math.max(1, Math.min(6, Math.round(sp.n || 1))), eg = n > 1 ? Math.max(0, sp.eleGap || 0) : 0, pitch = top - gap + eg;
+    Object.assign(parts, { H, zt, gap, rc, rci, yb, yt, top, rW, rO, n, eg, pitch, stackTop: top + (n - 1) * pitch });
     const el = new T.Group(); root.add(el); parts.el = el;
     el.add(revolve([[rci, gap], [rc, gap], [rc, top], [rci, top]], M.core, M.coreCut));
     parts.stages = sp.stages.map((st) => { const g = new T.Group(); el.add(g); const o = { st, g, k: 1 }; setStage(o, 1, true); return o; });
     if (sp.cover > 0) { parts.cover = revolve([[rW, yb], [rO, yb], [rO, yt], [rW, yt]], M.cover, M.coverCut, { shadow: false }); el.add(parts.cover); }
     parts.zinc = [];
-    const rings = (sp.emphZinc || sp.rings) && sp.stages.length > 1
-      ? sp.stages.map((st, i) => [i ? sp.stages[i - 1].r1 + (sp.stages[i - 1].wrap || 0) : rc, st.r1 + (st.wrap || 0) + (i === sp.stages.length - 1 ? (sp.cover || 0) : 0)])
-      : [[rc, rO]];
-    rings.forEach((r, i) => [[gap, yb], [yt, top]].forEach(([a, b]) => {
+    zincRings(sp).forEach((r, i) => [[gap, yb], [yt, top]].forEach(([a, b]) => {
       const z = revolve([[r[0], a], [r[1], a], [r[1], b], [r[0], b]], i % 2 ? M.zinc2 : M.zinc, M.zincCut); el.add(z); parts.zinc.push(z);
     }));
+    // the other elements: finished copies, shown once ele. 1 is wound and sprayed
+    parts.extra = [];
+    for (let i = 1; i < n; i++) { const g = finishedElement(sp); g.position.y = i * pitch; el.add(g); parts.extra.push(g); }
     if (sp.can) buildCan(sp);
+  }
+  function zincRings(sp) {
+    const { rc, rO } = parts;
+    return (sp.emphZinc || sp.rings) && sp.stages.length > 1
+      ? sp.stages.map((st, i) => [i ? sp.stages[i - 1].r1 + (sp.stages[i - 1].wrap || 0) : rc, st.r1 + (st.wrap || 0) + (i === sp.stages.length - 1 ? (sp.cover || 0) : 0)])
+      : [[rc, rO]];
+  }
+  function finishedElement(sp) {
+    const { gap, rc, rci, yb, yt, top, rW, rO } = parts, g = new T.Group();
+    g.add(revolve([[rci, gap], [rc, gap], [rc, top], [rci, top]], M.core, M.coreCut));
+    sp.stages.forEach((st) => {
+      g.add(revolve([[st.r0, yb], [st.r1, yb], [st.r1, yt], [st.r0, yt]], M.side, M.layers));
+      if (st.wrap > 0) g.add(revolve([[st.r1, yb], [st.r1 + st.wrap, yb], [st.r1 + st.wrap, yt], [st.r1, yt]], M.wrap, M.wrapCut, { shadow: false }));
+    });
+    if (sp.cover > 0) g.add(revolve([[rW, yb], [rO, yb], [rO, yt], [rW, yt]], M.cover, M.coverCut, { shadow: false }));
+    zincRings(sp).forEach((r, i) => [[gap, yb], [yt, top]].forEach(([a, b]) => g.add(revolve([[r[0], a], [r[1], a], [r[1], b], [r[0], b]], i % 2 ? M.zinc2 : M.zinc, M.zincCut))));
+    return g;
+  }
+  // The resin's (r, y) profile: the can up to the fill height less the elements.
+  // One simple outline (no holes), so its cut face always triangulates cleanly,
+  // whatever the gaps and resin heights — even 0.
+  function resinProfile(Rc, f, rE) {
+    const e = 0.05, occ = [];
+    for (let i = 0; i < parts.n; i++) { const a = parts.gap + i * parts.pitch, b = a + (parts.top - parts.gap); if (Math.min(f, b) - Math.max(0, a) > e) occ.push([Math.max(0, a), Math.min(f, b)]); }
+    occ.sort((x, y) => y[0] - x[0]);
+    const m = []; occ.forEach((v) => { const l = m[m.length - 1]; if (l && v[1] >= l[0] - e) l[0] = Math.min(l[0], v[0]); else m.push(v.slice()); });
+    let r = m.length && m[0][1] >= f - e ? rE : 0;
+    const left = [[r, f]];
+    m.forEach(([a, b]) => {
+      if (r === 0) { left.push([0, b], [rE, b]); r = rE; }
+      if (a > e) { left.push([rE, a], [0, a]); r = 0; } else left.push([rE, 0]);
+    });
+    if (r === 0) left.push([0, 0]);
+    return [[Rc, 0], [Rc, f]].concat(left);
   }
   function setStage(o, k, edges) {
     o.g.children.slice().forEach((c) => { o.g.remove(c); dispose(c); });
@@ -1577,11 +1613,7 @@ const Stage = (function () {
     const g = new T.Group(); g.visible = !!opts.can;
     g.add(revolve([[0, -tb], [Rc + tw, -tb], [Rc + tw, c.h], [Rc, c.h], [Rc, 0], [0, 0]], opts.section ? M.can : M.canGhost, M.canCut, { rims: true, shadow: opts.section }));
     if (c.fill > 0) {
-      const rE = parts.rO + 0.02, top = parts.top, gap = parts.gap, f = c.fill;
-      const prof = f >= top ? [[0, 0], [Rc, 0], [Rc, f], [0, f], [0, top + 0.02], [rE, top + 0.02], [rE, gap], [0, gap]]
-        : [[0, 0], [Rc, 0], [Rc, f], [rE, f], [rE, gap], [0, gap]];
-      if (gap <= 0.01) { prof.splice(prof.length - 1, 1); prof[prof.length - 1] = [rE, 0]; }
-      parts.resin = revolve(prof, opts.section ? M.resin : M.resinGhost, M.resinCut, { shadow: false });
+      parts.resin = revolve(resinProfile(Rc, c.fill, parts.rO + 0.02), opts.section ? M.resin : M.resinGhost, M.resinCut, { shadow: false });
       g.add(parts.resin);
     }
     root.add(g); parts.can = g;
@@ -1705,8 +1737,9 @@ const Stage = (function () {
       }
     }
     const ti = ts - tl.spray, ki = tl.insert ? easeIO(ti / tl.insert) : 1;
+    parts.extra.forEach((g, i) => { g.visible = ti >= 0; g.position.y = (i + 1) * parts.pitch + (tl.insert ? Math.max(0, 1 - ki) * parts.pitch * 0.5 * (i + 1) : 0); });
     if (parts.can) {
-      const lift = tl.insert ? Math.max(4, parts.top * 0.32) : 0;
+      const lift = tl.insert ? Math.max(4, parts.stackTop * 0.32) : 0;
       parts.el.position.y = lift * (1 - ki);
       parts.can.visible = !!opts.can && (!tl.insert || ti >= 0);
     }
@@ -1729,6 +1762,7 @@ const Stage = (function () {
     parts.ribbons = [];
     if (parts.spray) { parts.el.remove(parts.spray); parts.spray.geometry.dispose(); parts.spray.material.dispose(); parts.spray = null; }
     parts.el.position.y = 0;
+    (parts.extra || []).forEach((g, i) => { g.visible = true; g.position.y = (i + 1) * parts.pitch; });
     if (parts.resin) parts.resin.visible = true;
   }
 
@@ -1831,13 +1865,14 @@ const Stage = (function () {
       }
       [V(-b.h / 2, 0), V(b.h / 2, 0), V(-b.h / 2, b.l), V(b.h / 2, b.l)].forEach((v) => pts.push(P(v)));
     } else {
-      const { rO, gap, top, yb, yt, rc, rci } = parts, cd = parts.canDims, canOn = cd && opts.can;
+      const { rO, gap, top, yb, yt, rc, rci, n, eg, pitch, stackTop } = parts, cd = parts.canDims, canOn = cd && opts.can;
       const g = Math.max(3, rO * 0.18);
       if (opts.dims) {
-        const lift = Math.max(3, (top - gap) * 0.1) + (canOn ? Math.max(0, cd.hc - top) : 0);
-        dim(V(-rO, top), V(-rO, top + lift), V(rO, top), V(rO, top + lift), 'Ele. OD Ø ' + fmt(2 * rO, 2), true, 'above');
+        const lift = Math.max(3, (top - gap) * 0.1) + (canOn ? Math.max(0, cd.hc - stackTop) : 0);
+        dim(V(-rO, stackTop), V(-rO, stackTop + lift), V(rO, stackTop), V(rO, stackTop + lift), 'Ele. OD Ø ' + fmt(2 * rO, 2), true, 'above');
         const xl = -((canOn ? cd.Rc + cd.tw : rO) + g);
         dim(V(-rO, gap), V(xl, gap), V(-rO, top), V(xl, top), 'Ele. ht ' + fmt(top - gap, 2), false, 'left');
+        if (n > 1 && eg > 0.05) dim(V(-rO, top), V(xl, top), V(-rO, top + eg), V(xl, top + eg), 'Ele. gap ' + fmt(eg, 1), true, 'left');
         if (canOn) {
           const yb2 = -cd.tb - Math.max(3, cd.hc * 0.08);
           dim(V(-cd.Rc, -cd.tb), V(-cd.Rc, yb2), V(cd.Rc, -cd.tb), V(cd.Rc, yb2), 'Can ID Ø ' + fmt(2 * cd.Rc, 2), false, 'below');
@@ -1851,14 +1886,16 @@ const Stage = (function () {
         lab('core', V(-(rci + rc) / 2, yb + (yt - yb) * 0.2), 'L', N.core);
         lab('zinc', V(-(rc + rO) * 0.62, yt + (top - yt) / 2), 'L', N.zinc);
         if (sp.cover > 0.05) lab('cover', V(-(rO - sp.cover / 2), yb + (yt - yb) * 0.9), 'L', N.cover);
+        (N.stack || []).forEach((t, i) => { if (i + 1 < n) lab('e' + (i + 2), V(-(rc + rO) * 0.5, (i + 1) * pitch + yb + (yt - yb) * 0.5), 'L', t); });
         if (canOn) {
           const mid = (rO + cd.Rc) / 2;
           lab('can', V(cd.Rc + cd.tw / 2, cd.hc * 0.82), 'R', N.can);
-          if (cd.fill > 0) { lab('level', V(mid, cd.fill), 'R', N.level); lab('resin', V(mid, Math.max(gap + 1, cd.fill * 0.45)), 'R', N.resin); }
+          if (cd.fill > 0) { lab('level', V(mid, cd.fill), 'R', N.level); lab('resin', V(mid, Math.max(gap + 1, Math.min(cd.fill, top) * 0.55)), 'R', N.resin); }
           lab('gap', V(rO * 0.55, gap * 0.5), 'R', N.gap);
+          if (n > 1 && eg > 0.05) lab('egap', V(rO * 0.55, top + eg * 0.5), 'R', N.egap);
         }
       }
-      const R0 = canOn ? cd.Rc + cd.tw : rO, y0 = canOn ? -cd.tb : 0, y1 = canOn ? Math.max(cd.hc, top) : top;
+      const R0 = canOn ? cd.Rc + cd.tw : rO, y0 = canOn ? -cd.tb : 0, y1 = canOn ? Math.max(cd.hc, stackTop) : stackTop;
       [V(-R0, y0), V(R0, y0), V(-R0, y1), V(R0, y1), V(0, y0, -R0), V(0, y1, -R0)].forEach((v) => pts.push(P(v)));
     }
     // labels in two columns beside the model, spread so they never overlap
@@ -1920,7 +1957,8 @@ const Stage = (function () {
     }
     const H = sp.h, last = sp.stages[sp.stages.length - 1], rO = last.r1 + (last.wrap || 0) + (sp.cover || 0), rc = sp.core / 2;
     const zt = Math.max(0.3, sp.zinc || 0), gap = sp.gap || 0, top = gap + 2 * zt + H;
-    const can = sp.can, Rc = can ? can.r : rO, Hc = can ? Math.max(can.h, top) : top, tb = can ? 0.8 : 0;
+    const n = Math.max(1, Math.min(6, Math.round(sp.n || 1))), eg = n > 1 ? Math.max(0, sp.eleGap || 0) : 0, pitch = top - gap + eg, sTop = top + (n - 1) * pitch;
+    const can = sp.can, Rc = can ? can.r : rO, Hc = can ? Math.max(can.h, sTop) : sTop, tb = can ? 0.8 : 0;
     const fs = Math.max(1.6, Math.max(Rc * 2, Hc) * 0.036), pad = fs * 7;
     const vw = Rc * 2 + pad * 2, vh = Hc + tb + fs * 6.5;
     const X = (x) => pad + Rc + x, Y = (y) => fs * 3 + Hc - y;
@@ -1931,23 +1969,27 @@ const Stage = (function () {
       if (can.fill > 0) s += '<rect x="' + X(-Rc) + '" y="' + Y(can.fill) + '" width="' + (2 * Rc) + '" height="' + can.fill + '" fill="' + (o.resin || 'rgba(192,143,76,0.2)') + '" stroke="none"/>';
       s += '<path d="M' + X(-Rc) + ' ' + Y(can.h) + 'V' + Y(-tb) + 'H' + X(Rc) + 'V' + Y(can.h) + '" stroke-width="2"/>';
     }
-    sp.stages.forEach((st) => {
-      s += '<rect x="' + X(-st.r1) + '" y="' + Y(gap + zt + H) + '" width="' + (st.r1 - st.r0) + '" height="' + H + '" fill="url(#hx)"/>';
-      s += '<rect x="' + X(st.r0) + '" y="' + Y(gap + zt + H) + '" width="' + (st.r1 - st.r0) + '" height="' + H + '" fill="' + fill + '"/>';
-    });
-    [[gap, zt], [gap + zt + H, zt]].forEach(([y, t]) => { s += '<rect x="' + X(-rO) + '" y="' + Y(y + t) + '" width="' + (rO - rc) + '" height="' + t + '" fill="' + ink + '" stroke="none"/><rect x="' + X(rc) + '" y="' + Y(y + t) + '" width="' + (rO - rc) + '" height="' + t + '" fill="' + ink + '" stroke="none"/>'; });
+    for (let i = 0; i < n; i++) {
+      const y0 = gap + i * pitch;
+      sp.stages.forEach((st) => {
+        s += '<rect x="' + X(-st.r1) + '" y="' + Y(y0 + zt + H) + '" width="' + (st.r1 - st.r0) + '" height="' + H + '" fill="url(#hx)"/>';
+        s += '<rect x="' + X(st.r0) + '" y="' + Y(y0 + zt + H) + '" width="' + (st.r1 - st.r0) + '" height="' + H + '" fill="' + fill + '"/>';
+      });
+      [[y0, zt], [y0 + zt + H, zt]].forEach(([y, t]) => { s += '<rect x="' + X(-rO) + '" y="' + Y(y + t) + '" width="' + (rO - rc) + '" height="' + t + '" fill="' + ink + '" stroke="none"/><rect x="' + X(rc) + '" y="' + Y(y + t) + '" width="' + (rO - rc) + '" height="' + t + '" fill="' + ink + '" stroke="none"/>'; });
+    }
     s += '<line x1="' + X(0) + '" y1="' + Y(Hc + fs) + '" x2="' + X(0) + '" y2="' + Y(-fs) + '" stroke-dasharray="6 2 1 2" stroke-width=".7"/>';
     const yd = Y(Hc) - fs * 1.4;
     s += '<line x1="' + X(-rO) + '" y1="' + yd + '" x2="' + X(rO) + '" y2="' + yd + '"/>';
     s += '<text x="' + X(0) + '" y="' + (yd - fs * 0.4) + '" text-anchor="middle" fill="' + ink + '">Ele. OD Ø ' + fmt(2 * rO, 2) + '</text>';
     const xh = X(-Rc) - fs * 1.2;
     s += '<line x1="' + xh + '" y1="' + Y(gap) + '" x2="' + xh + '" y2="' + Y(top) + '"/><text x="' + (xh - fs * 0.3) + '" y="' + ((Y(gap) + Y(top)) / 2) + '" text-anchor="end" fill="' + ink + '">' + fmt(top - gap, 2) + '</text>';
+    if (n > 1) s += '<line x1="' + (xh - fs * 0.4) + '" y1="' + Y(top) + '" x2="' + (xh + fs * 0.4) + '" y2="' + Y(top) + '"/><line x1="' + (xh - fs * 0.4) + '" y1="' + Y(top + eg) + '" x2="' + (xh + fs * 0.4) + '" y2="' + Y(top + eg) + '"/><line x1="' + xh + '" y1="' + Y(top) + '" x2="' + xh + '" y2="' + Y(top + eg) + '"/><text x="' + (xh - fs * 0.3) + '" y="' + ((Y(top) + Y(top + eg)) / 2 + fs * 0.35) + '" text-anchor="end" fill="' + ink + '">gap ' + fmt(eg, 1) + '</text>';
     if (can) {
       const xr = X(Rc) + fs * 1.2;
       s += '<line x1="' + xr + '" y1="' + Y(0) + '" x2="' + xr + '" y2="' + Y(can.h) + '"/><text x="' + (xr + fs * 0.3) + '" y="' + ((Y(0) + Y(can.h)) / 2) + '" fill="' + ink + '">' + fmt(can.h, 1) + '</text>';
       if (can.fill > 0) s += '<text x="' + (xr + fs * 0.3) + '" y="' + (Y(can.fill) + fs * 0.35) + '" fill="' + ink + '">resin fill ' + fmt(can.fill, 1) + '</text>';
     }
-    s += '<text x="' + X(0) + '" y="' + (Y(-tb) + fs * 1.6) + '" text-anchor="middle" fill="' + ink + '">Core OD ' + fmt(sp.core, 1) + (can ? ', can ID ' + fmt(2 * Rc, 1) + ', bottom gap ' + fmt(gap, 1) : '') + '</text>';
+    s += '<text x="' + X(0) + '" y="' + (Y(-tb) + fs * 1.6) + '" text-anchor="middle" fill="' + ink + '">Core OD ' + fmt(sp.core, 1) + (can ? ', can ID ' + fmt(2 * Rc, 1) + ', bottom gap ' + fmt(gap, 1) : '') + (n > 1 ? ', ' + n + ' ele.' : '') + '</text>';
     return s + '</svg>';
   }
   function nice(x) { const e = Math.pow(10, Math.floor(Math.log10(x))), f = x / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; }
@@ -2063,38 +2105,43 @@ const F = {
 };
 const PAIR = { preset: '', kind: 'pair', thick: 6, width: 30, widthB: '', margin: 1.5, cfm: 5, offset: 1 };
 const realOnly = (s, m) => m === 'real';
-const POT_DEF = { canHt: '', clearance: 6, gap: 2, htAbove: 5, zinc: 0.5, density: 1.41, ratio: 20, qty: 1 };
+const POT_DEF = { canHt: '', clearance: 6, nEle: 1, eleGap: 6, gap: 2, htAbove: 5, zinc: 0.5, density: 1.41, ratio: 20 };
+const MAX_ELE = 6;
 // Can and resin fields, three to a row
 function potGroup(boreId) {
   return { h: 'Can and potting', cols: 3, f: [
     F.n(boreId, 'Can ID', 'mm', { tip: 'Can inside diameter' }), F.n('canHt', 'Can height', 'mm', { auto: true, tip: 'Can inside height. Blank: resin fill height + 3 mm' }), F.n('clearance', 'Clearance', 'mm', { tip: 'Can ID less element OD, at least' }),
-    F.n('gap', 'Bottom gap', 'mm', { tip: 'Gap under the element, filled with resin' }), F.n('htAbove', 'Resin above', 'mm', { tip: 'Resin height above the element top' }), F.n('zinc', 'Spray thk.', 'mm', { show: realOnly, tip: 'Zinc spray (schoopage) on each end; adds to the element height' }),
-    F.n('density', 'Resin density', 'g/cm³', { tip: 'Density of the mixed resin' }), F.n('ratio', 'Mix ratio', 'per 100', { tip: 'Hardener parts per 100 parts resin' }), F.n('qty', 'Batch qty', 'pcs', { tip: 'Elements potted from one mix' })
+    F.n('nEle', 'No. of ele.', 'pcs', { tip: 'Elements stacked one above the other in this can (1 to ' + MAX_ELE + ')' }), F.n('eleGap', 'Ele. gap', 'mm', { tip: 'Gap between stacked elements, filled with resin' }), F.n('gap', 'Bottom gap', 'mm', { tip: 'Gap under the bottom element, filled with resin' }),
+    F.n('htAbove', 'Resin above', 'mm', { tip: 'Resin height above the top element' }), F.n('zinc', 'Spray thk.', 'mm', { show: realOnly, tip: 'Zinc spray (schoopage) on each end; adds to the element height' }), F.n('density', 'Resin density', 'g/cm³', { tip: 'Density of the mixed resin' }),
+    F.n('ratio', 'Mix ratio', 'per 100', { tip: 'Hardener parts per 100 parts resin' })
   ] };
 }
 
-/* ---------------- potting: can, bottom gap, resin, zinc ---------------- */
+/* ---------------- potting: can, stacked elements, gaps, resin, zinc ---------------- */
 // el: { dia (over the cover), h (winding height), core, vol (element envelope, cm³) }
+// n elements stand one above the other: bottom gap, ele. 1, ele. gap, ele. 2 … resin above the top one.
+function eleCount(s) { return Math.max(1, Math.min(MAX_ELE, Math.floor(num(s.nEle) || 1))); }
 function potting(s, m, k, el, bore) {
   bore = num(bore);
   const gap = Math.max(0, num(s.gap));
   const zt = m === 'real' ? Math.max(0, num(s.zinc)) : 0;
-  const elH = el.h + 2 * zt, top = gap + elH, fill = top + num(s.htAbove);
-  const vol = el.vol + (zt ? 2 * Math.PI * Math.pow(el.dia / 2, 2) * zt / 1000 : 0);
+  const n = eleCount(s), eg = n > 1 ? Math.max(0, num(s.eleGap)) : 0;
+  const elH = el.h + 2 * zt, stackH = n * elH + (n - 1) * eg, top = gap + stackH, fill = top + num(s.htAbove);
+  const vol1 = el.vol + (zt ? 2 * Math.PI * Math.pow(el.dia / 2, 2) * zt / 1000 : 0), vol = vol1 * n;
   const rs = E.resin({ canId: bore, fillHeight: fill, elementVol: vol, density: s.density, ratio: s.ratio }, m, k);
   const canHt = blank(s.canHt) ? fill + 3 : num(s.canHt);
   const fit = E.canFit(el.dia, bore, s.clearance);
-  const qty = Math.max(1, Math.floor(num(s.qty) || 1));
   const z = zt ? E.zinc([el.dia], zt, el.core, m, k) : null;
+  const above = fmt(num(s.htAbove), 1) + ' mm above the ' + (n > 1 ? 'top ' : '') + 'element' + (blank(s.canHt) ? '' : ', ' + fmt(canHt - fill, 1) + ' mm below the rim');
   const rows = [
     { l: 'Bottom gap', v: gap, u: 'mm', n: 'under the element, filled with resin' },
     { l: 'Ele. height' + (zt ? ' with spray' : ''), v: elH, u: 'mm' },
-    { l: 'Resin fill height', v: fill, u: 'mm', n: fmt(num(s.htAbove), 1) + ' mm above the element' + (blank(s.canHt) ? '' : ', ' + fmt(canHt - fill, 1) + ' mm below the rim') },
-    { l: 'Void volume', v: rs.void, u: 'cm³', n: 'can ' + fmt(rs.canVol, 2) + ' less element ' + fmt(vol, 2) },
+    n > 1 ? { l: 'Stack of ' + n + ' ele.', v: stackH, u: 'mm', n: n + ' × ' + fmt(elH, 2) + ' + ' + (n - 1) + ' × ' + fmt(eg, 1) + ' mm ele. gap' } : null,
+    { l: 'Resin fill height', v: fill, u: 'mm', n: above },
+    { l: 'Void volume', v: rs.void, u: 'cm³', n: 'can ' + fmt(rs.canVol, 2) + ' less ' + (n > 1 ? n + ' ele. ' : 'element ') + fmt(vol, 2) },
     { l: 'Resin + hardener wt.', v: null, txt: fmt(rs.partA, 2) + ' + ' + fmt(rs.hardener, 2), u: 'g' },
-    { l: 'Mix wt. per ele.', v: rs.total, u: 'g' },
-    qty > 1 ? { l: 'Mix wt. for ' + qty + ' ele.', v: rs.total * qty, u: 'g', d: 0 } : null,
-    z ? { l: 'Zn spray wt.', v: z.deposited[0], u: 'g', d: 2, n: fmt(z.consumed, 2) + ' g of wire' } : null,
+    { l: n > 1 ? 'Mix wt. per can' : 'Mix wt. per ele.', v: rs.total, u: 'g', n: n > 1 ? 'for all ' + n + ' ele.' : '' },
+    z ? { l: 'Zn spray wt.' + (n > 1 ? ' per ele.' : ''), v: z.deposited[0], u: 'g', d: 2, n: fmt(z.consumed, 2) + ' g of wire' } : null,
     fitRow(fit, s.clearance)
   ].filter(Boolean);
   const checks = [];
@@ -2113,12 +2160,31 @@ function potting(s, m, k, el, bore) {
   }
   if (gap < k.minGap) checks.push(chk('warn', 'Bottom gap ' + fmt(gap, 1) + ' mm', 'Less than ' + fmt(k.minGap, 1) + ' mm under the element.'));
   else checks.push(chk('ok', 'Bottom gap ' + fmt(gap, 1) + ' mm', 'Filled with resin, counted in the resin weight.'));
+  if (n > 1) {
+    if (eg < 3) checks.push(chk('warn', 'Ele. gap ' + fmt(eg, 1) + ' mm', 'Less than 3 mm between the elements; resin may not flow in, and the ends need insulation.'));
+    else checks.push(chk('ok', n + ' ele. stacked, gap ' + fmt(eg, 1) + ' mm', 'Gaps filled with resin, counted in the resin weight.'));
+  }
+  if (num(s.nEle) > MAX_ELE) checks.push(chk('warn', 'Up to ' + MAX_ELE + ' elements', 'Worked out for ' + MAX_ELE + ' stacked elements.'));
   if (num(s.htAbove) < k.minOver) checks.push(chk('warn', 'Low resin above the element', fmt(num(s.htAbove), 1) + ' mm; at least ' + fmt(k.minOver, 1) + ' mm is usual.'));
   if (zt && (zt < 0.3 || zt > 0.8)) checks.push(chk('warn', 'Spray thk. ' + fmt(zt, 2) + ' mm', 'Zinc spray is usually 0.3 to 0.8 mm.'));
-  return { gap, zt, elH, top, fill, vol, rs, canHt, fit, qty, z, rows, checks,
+  return { gap, zt, n, eg, elH, stackH, top, fill, vol, rs, canHt, fit, z, rows, checks,
     can: bore > 0 ? { r: bore / 2, h: canHt, fill: rs.rawVoid >= 0 ? fill : 0 } : null };
 }
 function chk(c, t, d) { return { c, t, d }; }
+// Material for all the elements in the can (the winding rows stay per element)
+function useGroup(p, per) {
+  const n = p.n;
+  if (n < 2) return null;
+  const zinc = p.z ? p.z.deposited[0] : 0;
+  return { h: 'Material for ' + n + ' ele.', rows: [
+    { l: 'Film length (2 films)', v: per.len * n, u: 'm', n: fmt(per.len, 2) + ' m per ele.' },
+    { l: 'Film wt.' + (per.cover ? ' with cover' : ''), v: (per.film + per.cover) * n, u: 'g', n: fmt(per.film + per.cover, 2) + ' g per ele.' },
+    { l: 'Core', v: null, txt: n + ' pcs, ' + fmt(per.core * n, 2), u: 'g' },
+    p.z ? { l: 'Zn spray wt.', v: zinc * n, u: 'g', n: fmt(p.z.consumed * n, 2) + ' g of wire' } : null,
+    { l: 'Resin mix wt.', v: p.rs.total, u: 'g', n: 'whole can' },
+    { l: 'Wt. in the can', v: (per.film + per.cover + per.core + zinc) * n + p.rs.total, u: 'g', n: 'ele., zinc and resin; can not counted' }
+  ].filter(Boolean) };
+}
 // Film stress, active width and the series film layout
 function filmChecks(w, film, uEl, m, k, askVolts) {
   const out = [];
@@ -2160,13 +2226,13 @@ const MODS = {
         ok: true, notes: w.warnings.map(t => ({ c: 'warn', t })),
         checks: modeCheck(m).concat(p.checks, filmChecks(w, s.film, num(s.volts), m, k, true)),
         key: [
-          { l: 'Film length (2 films)', v: w.lengthTotal, u: 'm', sub: fmt(w.lengthPerFilm, 2) + ' m each film' },
+          { l: 'Film length (2 films)', v: w.lengthTotal, u: 'm', sub: fmt(w.lengthPerFilm, 2) + ' m each film' + (p.n > 1 ? ', ' + fmt(w.lengthTotal * p.n, 1) + ' m for ' + p.n + ' ele.' : '') },
           { l: 'Ele. OD', v: w.diaCov, u: 'mm', sub: 'ele. height ' + fmt(p.elH, 2) + ' mm' },
-          { l: 'Resin mix wt.', v: p.rs.total, u: 'g', sub: 'ele. wt. ' + fmt(total, 2) + ' g' }
+          { l: 'Resin mix wt.', v: p.rs.total, u: 'g', sub: p.n > 1 ? 'for ' + p.n + ' ele. in the can' : 'ele. wt. ' + fmt(total, 2) + ' g' }
         ],
-        groups: [windRows(w, s, m, coreWt, total), { h: 'Can and potting', rows: p.rows }],
+        groups: [windRows(w, s, m, coreWt, total), { h: 'Can and potting', rows: p.rows }, useGroup(p, { len: w.lengthTotal, film: w.filmMass, cover: w.coverMass, core: coreWt })].filter(Boolean),
         scene: windScene(s, m, [{ r0: num(s.coreOd) / 2, r1: w.dia / 2 }], w.coverThk, w.height, p, {
-          winding: [['Winding', 'Fin. ' + fmt(w.finMfd, 2) + ' µF, ' + fmt(w.turns, 0) + ' turns']], cover: ['Cover film', fmt(num(s.coverTurns), 0) + ' turns'] }),
+          winding: [[p.n > 1 ? 'Winding, ele. 1' : 'Winding', 'Fin. ' + fmt(w.finMfd, 2) + ' µF, ' + fmt(w.turns, 0) + ' turns']], cover: ['Cover film', fmt(num(s.coverTurns), 0) + ' turns'] }),
         summary: fmt(num(s.mfd), 2) + ' µF on a ' + fmt(num(s.coreOd), 1) + ' mm core, ' + filmLine(s.film) + '.',
         save: fmt(num(s.mfd), 2) + ' µF element, ' + filmShort(s.film)
       };
@@ -2211,11 +2277,11 @@ const MODS = {
         key: [
           { l: ph === 3 ? 'MFD per phase' : 'MFD', v: kv.mfdEach, u: 'µF', sub: ph === 3 ? 'nameplate ' + fmt(kv.mfdTotal, 2) + ' µF' : '' },
           { l: 'Ele. OD', v: w.diaCov, u: 'mm', sub: 'ele. height ' + fmt(p.elH, 2) + ' mm' },
-          { l: 'Film length (2 films)', v: w.lengthTotal, u: 'm', sub: 'ele. wt. ' + fmt(total, 1) + ' g' }
+          { l: 'Film length (2 films)', v: w.lengthTotal, u: 'm', sub: p.n > 1 ? fmt(w.lengthTotal * p.n, 1) + ' m for ' + p.n + ' ele.' : 'ele. wt. ' + fmt(total, 1) + ' g' }
         ],
-        groups: [rating, windRows(w, s, m, coreWt, total), { h: 'Can and potting', rows: p.rows }],
+        groups: [rating, windRows(w, s, m, coreWt, total), { h: 'Can and potting', rows: p.rows }, useGroup(p, { len: w.lengthTotal, film: w.filmMass, cover: w.coverMass, core: coreWt })].filter(Boolean),
         scene: windScene(s, m, [{ r0: num(s.coreOd) / 2, r1: w.dia / 2 }], w.coverThk, w.height, p, {
-          winding: [['Winding', fmt(eMfd, 2) + ' µF' + (w.kind === 'series' ? ', series film' : '') + ', ' + fmt(w.turns, 0) + ' turns']], cover: ['Cover film', fmt(num(s.coverTurns), 0) + ' turns'] }),
+          winding: [[p.n > 1 ? 'Winding, ele. 1' : 'Winding', fmt(eMfd, 2) + ' µF' + (w.kind === 'series' ? ', series film' : '') + ', ' + fmt(w.turns, 0) + ' turns']], cover: ['Cover film', fmt(num(s.coverTurns), 0) + ' turns'] }),
         summary: fmt(num(s.kvar), 2) + ' kVAr at ' + fmt(num(s.volts), 0) + ' V ' + fmt(num(s.freq), 0) + ' Hz, ' + (ph === 3 ? '3-phase, ' : '1-phase, ') + filmLine(s.film) + '.',
         save: fmt(num(s.kvar), 2) + ' kVAr ' + fmt(num(s.volts), 0) + ' V, ' + filmShort(s.film)
       };
@@ -2455,6 +2521,8 @@ function concentricModule(id, lead, defaults) {
         { l: 'Core wt., ele. wt.', v: null, txt: fmt(coreWt, 2) + ', ' + fmt(total, 2), u: 'g' }
       ] });
       groups.push({ h: 'Can and potting', rows: p.rows });
+      const use = useGroup(p, { len: c.totalLength, film: total - coreWt, cover: 0, core: coreWt });
+      if (use) { use.rows[1].l = 'Film and wrap wt.'; groups.push(use); }
       const star = m === 'real' && kv && s.conn === 'star';
       const uEl = kv ? (star ? num(s.volts) / Math.sqrt(3) : num(s.volts)) : num(s.volts);
       const w0 = { activeWidth: c.activeWidth };
@@ -2465,7 +2533,7 @@ function concentricModule(id, lead, defaults) {
         key: [
           { l: 'Final ele. OD', v: c.finalDia, u: 'mm', sub: 'ele. height ' + fmt(p.elH, 2) + ' mm' },
           { l: 'Film length (all, 2 films)', v: c.totalLength, u: 'm', sub: 'ele. wt. ' + fmt(total, 1) + ' g' },
-          { l: 'Resin mix wt.', v: p.rs.total, u: 'g', sub: 'per element' }
+          { l: 'Resin mix wt.', v: p.rs.total, u: 'g', sub: p.n > 1 ? 'for ' + p.n + ' ele. in the can' : 'per element' }
         ],
         groups,
         scene: windScene(s, m, stages, c.outerWrapCounted ? c.coverThk : 0, c.height, p, {
@@ -2485,9 +2553,11 @@ function windScene(s, m, stages, cover, h, p, notes, rings) {
     can: p.can ? ['Can', 'ID Ø' + fmt(2 * p.can.r, 1) + ' × ht ' + fmt(p.can.h, 1)] : null,
     resin: p.can ? ['Resin', 'mix wt. ' + fmt(p.rs.total, 2) + ' g'] : null,
     level: p.can ? ['Resin fill height', fmt(p.fill, 1) + ' mm'] : null,
-    gap: p.can ? ['Bottom gap', fmt(p.gap, 1) + ' mm'] : null
+    gap: p.can ? ['Bottom gap', fmt(p.gap, 1) + ' mm'] : null,
+    egap: p.n > 1 ? ['Ele. gap', fmt(p.eg, 1) + ' mm, resin'] : null,
+    stack: Array.from({ length: Math.max(0, p.n - 1) }, (_, i) => ['Ele. ' + (i + 2), 'same as ele. 1'])
   }, notes);
-  return { type: 'winding', core: num(s.coreOd), stages, cover, h, zinc: p.zt || 0.4, zincReal: !!p.zt, gap: p.can ? p.gap : 0, film: s.film, rings: !!rings, can: p.can, notes: n };
+  return { type: 'winding', core: num(s.coreOd), stages, cover, h, zinc: p.zt || 0.4, zincReal: !!p.zt, gap: p.can ? p.gap : 0, n: p.n || 1, eleGap: p.eg || 0, film: s.film, rings: !!rings, can: p.can, notes: n };
 }
 
 // The winding rows shared by Element, kVAr and Flat
@@ -3092,7 +3162,7 @@ const Book = (function () {
       T('Line current', 'I = Q ÷ (√3 × U)', 'I = Q ÷ (1.732 × U)', '')
     ] },
     { h: 'Resin', p: 'Potting fills the can up to the resin level, less the element.', rows: [
-      T('Resin level', 'bottom gap + element height (+ 2 × zinc) + resin over the element', 'Same, without the zinc', 'The bottom gap (2 mm by default) is filled with resin too'),
+      T('Resin level', 'bottom gap + n × ele. height (+ 2 × zinc) + (n − 1) × ele. gap + resin over the top element', 'Same, without the zinc', 'n stacked elements in one can; the bottom gap (2 mm) and each ele. gap (6 mm) are filled with resin too, and the void is the can less n elements'),
       T('Space for resin', 'π × (bore ÷ 2)² × level − element envelope', 'Same with π = 3.14', ''),
       T('Resin and hardener', 'mixed weight = space × density, split 100 : ratio', 'resin = space × density, hardener added on top', 'The workbook mixes ratio % more than the space holds')
     ] },
