@@ -2,7 +2,7 @@
    version shows up at once) and from the cache when offline; the 3D library,
    font and icons are cached once per version. A new worker waits until the
    page asks it to take over (the update card), so nothing is lost mid-sum. */
-const VERSION = '3.0.0';
+const VERSION = '3.1.0';
 const SHELL = 'caphub3-shell-' + VERSION;
 const STATIC = 'caphub3-static-' + VERSION;
 const STATIC_FILES = ['./vendor/three-lite.js', './fonts/archivo.woff2', './icons/icon-192.png', './icons/icon-512.png', './manifest.json'];

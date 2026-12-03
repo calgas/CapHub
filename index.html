@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="3.0.0">
+<meta name="app-version" content="3.1.0">
 <meta name="description" content="CapHub — winding, potting, zinc and discharge calculations for metallised film capacitors.">
 <title>CapHub</title>
 <meta name="theme-color" content="#0E1726">
@@ -80,7 +80,9 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .lock-foot { margin-top: 22px; font-size: 12.5px; color: var(--ink-faint); }
 
 /* ---------------- shell ---------------- */
-#app { position: fixed; inset: 0; display: grid; grid-template-columns: 88px 344px minmax(0, 1fr) 352px; grid-template-rows: 100%; }
+#app { position: fixed; inset: 0; display: grid; grid-template-columns: 84px 352px minmax(0, 1fr) 372px; grid-template-rows: 100%; }
+body.stage-min #app { grid-template-columns: 84px 352px minmax(0, 1fr); }
+body.stage-min #stage { display: none; }
 #rail { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 14px 8px; border-right: 1px solid var(--line); overflow-y: auto; scrollbar-width: none; }
 .brand { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 14px; padding: 4px 0 12px; border-bottom: 1px solid var(--line); }
 .brand svg { width: 34px; height: 34px; }
@@ -94,15 +96,22 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .rail-gap { flex: 1; min-height: 12px; }
 
 #inputs, #results { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
-#inputs { background: var(--surface); border-right: 1px solid var(--line); padding: 22px 20px 40px; }
-#results { background: var(--surface); border-left: 1px solid var(--line); padding: 22px 22px 40px; display: flex; flex-direction: column; }
+#inputs { background: var(--surface); border-right: 1px solid var(--line); padding: 16px 16px 28px; }
+#results { background: var(--surface); border-left: 1px solid var(--line); padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.r-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 18px 12px; scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
+body.stage-min .r-scroll { columns: 2 330px; column-gap: 28px; }
+body.stage-min .r-scroll > * { break-inside: avoid; }
+body:not(.stage-min) #results .keys { display: none; }
+.show3d { margin: 0 0 12px; }
 #page { grid-column: 2 / 5; overflow-y: auto; padding: 34px clamp(20px, 4vw, 56px) 60px; }
 body.full #inputs, body.full #stage, body.full #results { display: none; }
 body:not(.full) #page { display: none; }
 
 /* module heading */
 .mod-head { margin-bottom: 18px; }
-.mod-head p { margin: 0; color: var(--ink-soft); font-size: 13.5px; max-width: 34ch; }
+.mod-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.mod-head p { margin: 0; color: var(--ink-soft); font-size: 12.5px; line-height: 1.35; max-width: 26ch; }
+.mod-head .mode-pill { margin: 0; flex: none; }
 .mode-pill { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; padding: 5px 11px 5px 9px; border-radius: 999px; border: 1px solid var(--line-strong);
   background: transparent; font-size: 12.5px; font-weight: 600; color: var(--ink); }
 .mode-pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--silver); }
@@ -110,18 +119,23 @@ body:not(.full) #page { display: none; }
 .mode-pill:hover { border-color: var(--copper); }
 
 /* inputs */
-.grp { padding: 16px 0 6px; border-top: 1px solid var(--line); }
-.grp:first-of-type { border-top: 0; padding-top: 4px; }
-.grp-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 12px; }
-.grp-h h3 { margin: 0; font-size: 14px; font-weight: 650; font-variation-settings: 'wdth' 106; }
+.grp { padding: 8px 0 8px; border-top: 1px solid var(--line); }
+.grp-h { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 4px 0 8px; border: 0; background: none; text-align: left; }
+.grp-h h3 { margin: 0; font-size: 13.5px; font-weight: 650; font-variation-settings: 'wdth' 106; }
+.chev { width: 8px; height: 8px; border-right: 1.6px solid var(--ink-faint); border-bottom: 1.6px solid var(--ink-faint); transform: rotate(45deg); margin: -3px 4px 0; transition: transform .15s; }
+.grp.folded .chev { transform: rotate(-45deg); margin-top: 0; }
+.grp.folded .grp-b { display: none; }
+.grp.folded { padding-bottom: 2px; }
 .grp-h small { color: var(--ink-faint); font-size: 12px; }
-.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 12px; }
-.f { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.fields.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.f { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.f > label.tip { text-decoration: underline dotted var(--ink-faint); text-underline-offset: 3px; cursor: help; }
 .f.wide { grid-column: 1 / -1; }
-.f > label { font-size: 12.5px; color: var(--ink-soft); line-height: 1.25; }
-.box { position: relative; display: flex; align-items: center; height: 40px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface-2); transition: border-color .15s, box-shadow .15s; }
+.f > label { font-size: 11.5px; color: var(--ink-soft); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.box { position: relative; display: flex; align-items: center; height: 34px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface-2); transition: border-color .15s, box-shadow .15s; }
 .box:focus-within { border-color: var(--copper); box-shadow: 0 0 0 3px color-mix(in srgb, var(--copper) 22%, transparent); }
-.box input, .box select { width: 100%; height: 100%; min-width: 0; border: 0; background: transparent; padding: 0 10px; outline: none; font-size: 15px; font-weight: 520; font-variant-numeric: tabular-nums; }
+.box input, .box select { width: 100%; height: 100%; min-width: 0; border: 0; background: transparent; padding: 0 8px; outline: none; font-size: 14px; font-weight: 520; font-variant-numeric: tabular-nums; }
 .box input[type=number] { -moz-appearance: textfield; }
 .box input::-webkit-outer-spin-button, .box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .box select { appearance: none; -webkit-appearance: none; padding-right: 30px; cursor: pointer; font-variant-numeric: normal; }
@@ -155,10 +169,21 @@ body:not(.full) #page { display: none; }
 #dims .key .arrow { fill: var(--copper-ink); }
 #flat2d { position: absolute; inset: 0; display: grid; place-items: center; padding: 70px 30px 80px; }
 #flat2d svg { width: 100%; height: 100%; max-height: 100%; overflow: visible; }
-.stage-title { position: absolute; left: 26px; top: 22px; right: 26px; pointer-events: none; }
-.stage-title h1 { margin: 0; font-size: clamp(26px, 2.6vw, 40px); line-height: 1; font-weight: 760; font-variation-settings: 'wdth' 120; letter-spacing: -0.02em; }
-.stage-title p { margin: 8px 0 0; max-width: 46ch; color: var(--ink-soft); font-size: 13.5px; }
-.stage-bar { position: absolute; left: 18px; right: 18px; bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
+.stage-title { position: absolute; left: 24px; top: 18px; right: 220px; pointer-events: none; }
+.stage-title h1 { margin: 0; font-size: clamp(24px, 2.2vw, 34px); line-height: 1; font-weight: 760; font-variation-settings: 'wdth' 120; letter-spacing: -0.02em; }
+.stage-title p { margin: 6px 0 0; max-width: 60ch; color: var(--ink-soft); font-size: 13px; }
+.hud { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 12px; }
+.hud .key-n { display: flex; flex-direction: column; gap: 1px; }
+.hud .key-n .l { font-size: 11.5px; color: var(--ink-soft); }
+.hud .key-n .v { font-size: 26px; }
+.hud .key-n.long .v { font-size: 21px; }
+.hud .key-n .v small { font-size: 12.5px; }
+.hud .key-n .d { font-size: 11px; }
+.check-chip { position: absolute; right: 18px; top: 18px; }
+.check-chip::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.check-chip.warn::before { background: var(--warn); } .check-chip.bad::before { background: var(--bad); }
+.check-chip.bad { color: var(--ink); border-color: var(--bad); }
+.stage-bar { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
 .stage-bar > * { pointer-events: auto; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong);
@@ -166,7 +191,7 @@ body:not(.full) #page { display: none; }
 .chip[aria-pressed="true"] { color: var(--ink); border-color: var(--silver); }
 .chip:hover { color: var(--ink); }
 .chip svg.i { width: 16px; height: 16px; }
-.stage-note { position: absolute; right: 22px; top: 24px; max-width: 220px; text-align: right; font-size: 12px; color: var(--ink-faint); pointer-events: none; }
+.stage-note { position: absolute; right: 20px; top: 60px; max-width: 200px; text-align: right; font-size: 12px; color: var(--ink-faint); pointer-events: none; }
 .stage-err { position: absolute; inset: 0; display: grid; place-items: center; padding: 40px; text-align: center; color: var(--ink-soft); }
 
 /* results */
@@ -181,23 +206,45 @@ body:not(.full) #page { display: none; }
 .from span { margin-right: 2px; }
 .from .chip { height: 28px; background: var(--surface-2); backdrop-filter: none; }
 .key-n .d { font-size: 12px; color: var(--ink-faint); }
-.rgrp { padding: 14px 0 4px; }
-.rgrp h4 { margin: 0 0 6px; font-size: 12.5px; font-weight: 640; color: var(--ink-soft); font-variation-settings: 'wdth' 106; }
-.row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.rgrp { padding: 10px 0 2px; }
+.rgrp h4 { margin: 0 0 2px; font-size: 12px; font-weight: 650; color: var(--ink-soft); font-variation-settings: 'wdth' 106; }
+.row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
 .row:last-child { border-bottom: 0; }
-.row .l { color: var(--ink-soft); font-size: 13.5px; }
+.row .l { color: var(--ink-soft); font-size: 13px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .v { font-weight: 560; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .row .v small { color: var(--ink-faint); font-weight: 450; margin-left: 3px; }
-.row .n { display: block; font-size: 11.5px; color: var(--ink-faint); margin-top: 1px; }
+.row .n { font-size: 11.5px; color: var(--ink-faint); margin-left: 6px; }
+.row .v { font-size: 13.5px; }
 .badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 640; }
 .badge.ok { background: var(--ok-bg); color: var(--ok); }
 .badge.no { background: var(--bad-bg); color: var(--bad); }
 .badge.wn { background: var(--warn-bg); color: var(--warn); }
-.note { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding: 11px 12px; border-radius: var(--r-m); font-size: 13px; line-height: 1.4; }
+.note { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 0; padding: 9px 11px; border-radius: var(--r-m); font-size: 13px; line-height: 1.4; }
 .note.warn { background: var(--warn-bg); color: var(--ink); } .note.warn svg { color: var(--warn); }
 .note.bad { background: var(--bad-bg); color: var(--ink); } .note.bad svg { color: var(--bad); }
 .note.info { background: var(--surface-2); color: var(--ink-soft); }
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-top: 20px; }
+.actions { flex: none; display: grid; grid-template-columns: 1fr 1fr 44px; gap: 8px; padding: 10px 18px 12px; border-top: 1px solid var(--line); background: var(--surface); }
+.actions .btn { height: 38px; }
+.actions .btn[data-act="copy"] { padding: 0; }
+/* design check */
+.check { margin: 8px 0 4px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface-2); }
+.check.bad { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); }
+.check.warn { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.chk-h { display: flex; width: 100%; align-items: center; gap: 8px; padding: 9px 12px; border: 0; background: none; text-align: left; }
+.chk-h b { font-size: 13.5px; font-weight: 650; }
+.chk-h .sum { margin-left: auto; font-size: 12.5px; color: var(--ink-soft); }
+.check .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; }
+.check.warn .dot { background: var(--warn); } .check.bad .dot { background: var(--bad); }
+.check .chk-b { display: none; padding: 0 12px 10px; }
+.check.open .chk-b { display: block; }
+.check.open .chev { transform: rotate(-135deg); margin-top: 4px; }
+.check ul { list-style: none; margin: 0; padding: 0; }
+.check li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 6px; padding: 4px 0; font-size: 12.5px; line-height: 1.35; color: var(--ink-soft); }
+.check li b { color: var(--ink); font-weight: 600; }
+.check li svg.i { width: 16px; height: 16px; margin-top: 1px; }
+.check li.ok svg { color: var(--ok); } .check li.warn svg { color: var(--warn); } .check li.bad svg { color: var(--bad); } .check li.info svg { color: var(--ink-faint); }
+.check textarea { width: 100%; margin-top: 6px; resize: vertical; min-height: 38px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); padding: 7px 9px; font-size: 13px; line-height: 1.4; }
+.check textarea:focus { outline: none; border-color: var(--copper); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: var(--r-m); border: 1px solid var(--line-strong);
   background: transparent; font-weight: 600; font-size: 14px; color: var(--ink); transition: background .15s, border-color .15s, transform .08s; white-space: nowrap; }
 .btn:hover { background: var(--surface-2); }
@@ -284,9 +331,29 @@ table.t .err { color: var(--bad); }
 /* phone bar */
 #mtop, #mnav, #mkeys { display: none; }
 
+/* laptop: the key numbers move from the 3D view to the results, chips show icons only */
+@media (max-width: 1599px) and (min-width: 1280px) {
+  #app { grid-template-columns: 80px 330px minmax(0, 1fr) 350px; }
+  body.stage-min #app { grid-template-columns: 80px 330px minmax(0, 1fr); }
+}
+@media (max-width: 1599px) and (min-width: 900px) {
+  .hud { display: none; }
+  body:not(.stage-min) #results .keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 2px 0 10px; }
+  #results .keys .key-n { display: flex; flex-direction: column; gap: 1px; }
+  #results .keys .key-n .l { font-size: 11px; }
+  #results .keys .key-n .v { font-size: 21px; }
+  #results .keys .key-n.long .v { font-size: 15px; }
+  #results .keys .key-n .v small { font-size: 11px; }
+  #results .keys .key-n .d { font-size: 10.5px; }
+  .stage-bar .chip span { display: none; }
+  .stage-bar .chip { width: 34px; padding: 0; justify-content: center; }
+}
 /* tablet: stage above results */
 @media (max-width: 1279px) and (min-width: 900px) {
-  #app { grid-template-columns: 84px 330px minmax(0, 1fr); grid-template-rows: 52vh minmax(0, 1fr); }
+  #app { grid-template-columns: 84px 330px minmax(0, 1fr); grid-template-rows: 54vh minmax(0, 1fr); }
+  body.stage-min #app { grid-template-columns: 84px 330px minmax(0, 1fr); grid-template-rows: 100%; }
+  body.stage-min #results { grid-row: 1 / 3; }
+  .hud .key-n .v { font-size: 22px; }
   #rail { grid-row: 1 / 3; }
   #inputs { grid-row: 1 / 3; }
   #stage { grid-column: 3; grid-row: 1; }
@@ -301,6 +368,13 @@ table.t .err { color: var(--bad); }
   #app { position: static; display: flex; flex-direction: column; padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
   #mtop { order: 0; } #stage { order: 1; } #mkeys { order: 2; } #inputs { order: 3; } #results { order: 4; } #page { order: 5; }
   #replay span { display: none; } #replay { width: 34px; padding: 0; justify-content: center; }
+  .hud { display: none; }
+  .check-chip { right: 10px; top: 10px; }
+  .stage-title { right: 120px; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .chip span { display: none; } .chip { width: 34px; padding: 0; justify-content: center; } .check-chip span { display: inline; } .check-chip { width: auto; padding: 0 10px; }
+  #results { overflow: visible; } .r-scroll { overflow: visible; padding: 0; }
+  .actions { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom)); padding: 10px 0; }
   #rail { display: none; }
   #mtop { display: flex; position: sticky; top: 0; z-index: 20; align-items: center; justify-content: space-between; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
     background: color-mix(in srgb, var(--base) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
@@ -341,26 +415,44 @@ table.t .err { color: var(--bad); }
   .mark .spiral { stroke-dashoffset: 0; }
 }
 
-/* print ticket */
+/* one-page design sheet (PDF) */
 #print { display: none; }
+#print.measure { display: block; position: absolute; left: -10000px; top: 0; width: 190mm; visibility: hidden; }
+#print .pp { width: 190mm; font-family: Arial, Helvetica, sans-serif; font-size: 8.4pt; line-height: 1.3; color: #111827; background: #fff; }
+#print .ph { display: flex; justify-content: space-between; align-items: flex-end; gap: 12pt; border-bottom: 1.2pt solid #111827; padding-bottom: 4pt; }
+#print .ph h1 { margin: 0; font-size: 17pt; line-height: 1.05; }
+#print .ph .sm { margin-top: 2pt; color: #374151; }
+#print .ph .m { text-align: right; font-size: 7.6pt; color: #374151; }
+#print .pv { display: grid; grid-template-columns: 1.25fr 1fr; gap: 6pt; margin-top: 6pt; }
+#print .pv.one { grid-template-columns: 1fr; }
+#print figure { margin: 0; border: 0.6pt solid #cbd5e1; border-radius: 3pt; overflow: hidden; background: #F4F6F9; display: flex; flex-direction: column; }
+#print figure img { display: block; width: 100%; height: 72mm; object-fit: contain; }
+#print figure.dw { background: #fff; }
+#print figure.dw svg { display: block; width: 100%; height: 72mm; }
+#print figcaption { font-size: 7pt; color: #6b7280; padding: 2pt 5pt; border-top: 0.5pt solid #e5e7eb; background: #fff; }
+#print .pk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6pt; margin-top: 6pt; }
+#print .pk div { border: 0.6pt solid #cbd5e1; border-radius: 3pt; padding: 4pt 6pt; display: flex; flex-direction: column; }
+#print .pk span { font-size: 7.2pt; color: #4b5563; }
+#print .pk b { font-size: 13pt; }
+#print .pk i { font-style: normal; font-size: 7pt; color: #6b7280; }
+#print .pc { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 9pt; margin-top: 4pt; }
+#print h3 { margin: 6pt 0 2pt; font-size: 8.6pt; }
+#print table { width: 100%; border-collapse: collapse; }
+#print td { padding: 1.3pt 0; border-bottom: 0.4pt solid #e5e7eb; vertical-align: top; }
+#print td + td { text-align: right; font-weight: 700; padding-left: 4pt; white-space: nowrap; }
+#print .pchk { margin: 0; padding: 0; list-style: none; }
+#print .pchk li { padding: 1.6pt 0 1.6pt 6pt; border-left: 2pt solid #16a34a; margin-bottom: 2pt; }
+#print .pchk li.warn { border-color: #d97706; } #print .pchk li.bad { border-color: #dc2626; } #print .pchk li.info { border-color: #9ca3af; }
+#print .rm { min-height: 22pt; margin: 0; padding: 3pt 5pt; border: 0.6pt solid #cbd5e1; border-radius: 3pt; }
+#print .sig { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16pt; margin-top: 18pt; font-size: 7.6pt; }
+#print .sig div { border-top: 0.6pt solid #111827; padding-top: 2pt; }
+#print .foot { margin-top: 6pt; font-size: 6.8pt; color: #6b7280; display: flex; justify-content: space-between; }
 @media print {
-  @page { size: A4 portrait; margin: 12mm; }
+  @page { size: A4 portrait; margin: 10mm; }
   html, body { height: auto; overflow: visible; background: #fff; color: #111; }
   body > *:not(#print) { display: none !important; }
-  #print { display: block; font-size: 10.5pt; color: #111; font-variation-settings: 'wdth' 100; }
-  #print .ph { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1.2pt solid #111; padding-bottom: 6pt; margin-bottom: 10pt; }
-  #print .ph h1 { margin: 0; font-size: 20pt; font-variation-settings: 'wdth' 116; font-weight: 720; }
-  #print .ph .m { text-align: right; font-size: 9pt; color: #333; }
-  #print .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; }
-  #print h3 { margin: 10pt 0 4pt; font-size: 10.5pt; font-weight: 700; }
-  #print table { width: 100%; border-collapse: collapse; }
-  #print td { padding: 3pt 0; border-bottom: 0.5pt solid #bbb; font-variant-numeric: tabular-nums; }
-  #print td + td { text-align: right; font-weight: 600; }
-  #print .draw { border: 0.8pt solid #111; margin-top: 10pt; padding: 8pt; }
-  #print .draw svg { width: 100%; height: 300pt; }
-  #print .foot { margin-top: 12pt; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; }
-  #print .sig { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16pt; margin-top: 26pt; font-size: 9pt; }
-  #print .sig div { border-top: 0.6pt solid #111; padding-top: 3pt; }
+  #print { display: block; }
+  #print .pp { break-inside: avoid; }
 }
 </style>
 <style>
@@ -455,9 +547,10 @@ table.t .err { color: var(--bad); }
     <canvas id="gl"></canvas>
     <svg id="dims" aria-hidden="true"></svg>
     <div id="flat2d" hidden></div>
-    <div class="stage-title"><h1 id="sTitle"></h1><p id="sSub"></p></div>
+    <div class="stage-title"><h1 id="sTitle"></h1><p id="sSub"></p><div class="hud" id="hud" aria-label="Key results"></div></div>
+    <button class="chip check-chip" id="sCheck" data-act="chkgo" hidden><span>Design check</span></button>
     <div class="stage-note" id="sNote"></div>
-    <div class="stage-bar"><div class="chips" id="sChips"></div><button class="chip" id="replay" data-act="replay"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg><span>Wind again</span></button></div>
+    <div class="stage-bar"><div class="chips" id="sChips"></div><div class="chips"><button class="chip" id="replay" data-act="replay"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg><span>Wind again</span></button><button class="chip" data-act="min" title="Hide the 3D view" aria-label="Hide the 3D view"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg><span>Hide</span></button></div></div>
   </section>
   <div id="mkeys" aria-label="Key results"></div>
   <section id="results" aria-label="Results"></section>
@@ -500,7 +593,11 @@ table.t .err { color: var(--bad); }
     resinLoss: 0,         // % extra resin mixed for cup residue and spillage
     dischargeStd: 'iec',  // 'iec' 75 V in 180 s (IEC 60831-1:2014 = IS 13340-1:2024), 'ul' 50 V in 60 s (UL 810), 'custom'
     resistorConn: 'delta',
-    wattBands: [0.25, 0.5, 1, 2, 3, 5]
+    wattBands: [0.25, 0.5, 1, 2, 3, 5],
+    // design check limits (Settings)
+    maxStress: 60,        // V/µm rms across one film layer; usual MPP PFC practice, set your own
+    minGap: 2,            // mm under the element
+    minOver: 3            // mm of resin over the element
   };
   const WB = {                               // Cap_Formula.xlsx
     lengthConst: 51.3136288998358,           // m·mm/(µF·µm), both films
@@ -1070,7 +1167,7 @@ const AppPrompts = (function () {
 
 const SPIRAL = 'M50.00 39.50 L51.21 39.40 L52.44 39.44 L53.67 39.62 L54.90 39.95 L56.10 40.43 L57.25 41.05 L58.34 41.81 L59.34 42.70 L60.25 43.72 L61.05 44.85 L61.72 46.08 L62.26 47.39 L62.64 48.78 L62.87 50.22 L62.93 51.70 L62.82 53.20 L62.53 54.69 L62.07 56.15 L61.44 57.57 L60.64 58.93 L59.68 60.20 L58.56 61.36 L57.31 62.41 L55.92 63.31 L54.43 64.05 L52.84 64.63 L51.18 65.03 L49.47 65.24 L47.72 65.24 L45.97 65.05 L44.23 64.66 L42.52 64.06 L40.89 63.26 L39.33 62.27 L37.89 61.10 L36.57 59.76 L35.40 58.26 L34.41 56.62 L33.60 54.86 L32.98 53.00 L32.59 51.07 L32.41 49.08 L32.46 47.06 L32.74 45.05 L33.25 43.06 L34.00 41.13 L34.97 39.28 L36.15 37.53 L37.54 35.92 L39.12 34.46 L40.87 33.18 L42.77 32.10 L44.79 31.23 L46.93 30.59 L49.14 30.20 L51.39 30.06 L53.67 30.18 L55.94 30.56 L58.17 31.20 L60.33 32.10 L62.39 33.25 L64.33 34.64 L66.10 36.25 L67.70 38.06 L69.08 40.07 L70.24 42.23 L71.16 44.53 L71.81 46.94 L72.18 49.42 L72.28 51.95 L72.08 54.49 L71.59 57.01 L70.81 59.48 L69.75 61.87 L68.41 64.13 L66.82 66.24 L64.98 68.17 L62.92 69.89 L60.66 71.38 L58.23 72.60 L55.66 73.56 L52.97 74.21 L50.21 74.56 L47.41 74.60 L44.61 74.31 L41.84 73.71 L39.13 72.78 L36.53 71.55 L34.08 70.02 L31.79 68.21 L29.72 66.14 L27.88 63.83 L26.30 61.30 L25.01 58.60 L24.03 55.76 L23.38 52.80 L23.06 49.76 L23.10 46.70 L23.48 43.63 L24.21 40.61 L25.29 37.68 L26.70 34.87 L28.43 32.22 L30.46 29.77 L32.78 27.55 L35.34 25.60 L38.13 23.95 L41.10 22.61 L44.22 21.61 L47.46 20.97 L50.77 20.70 L54.10 20.81 L57.42 21.30 L60.69 22.16 L63.85 23.40 L66.86 25.00 L69.69 26.94 L72.30 29.20 L74.65 31.76 L76.70 34.58 L78.43 37.64 L79.81 40.89 L80.82 44.29 L81.43 47.80 L81.65 51.38 L81.46 54.98 L80.85 58.56 L79.85 62.06 L78.44 65.44 L76.65 68.66 L74.49 71.67 L71.99 74.42 L69.18 76.90 L66.10 79.04 L62.77 80.83 L59.25 82.24 L55.56 83.25 L51.77 83.84 L47.92 83.99 L44.06 83.70 L40.23 82.98 L36.50 81.81 L32.90 80.23 L29.49 78.23 L26.31 75.86 L23.40 73.12 L20.82 70.06 L18.59 66.70 L16.74 63.10 L15.31 59.30 L14.31 55.33 L13.77 51.27 L13.69 47.14 L14.08 43.02 L14.94 38.94 L16.26 34.98 L18.03 31.17 L20.23 27.57 L22.84 24.23 L25.82 21.19 L29.15 18.50 L32.77 16.19 L36.65 14.29 L40.74 12.85 L44.98 11.87 L49.33 11.38 L53.72 11.38 L58.10 11.88 L62.42 12.89 L66.61 14.38 L70.63 16.34 L74.41 18.76 L77.91 21.60 L81.07 24.84 L83.86 28.43 L86.24 32.32 L88.17 36.48 L89.62 40.85 L90.57 45.38 L91.00 50.00';
 /* CapHub 3.0 — core: storage, settings, API, lock, films, small UI helpers */
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.1.0';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzUAHe79SOXduuLaVqEnpmVrzRAaiGnuB_5k4cIvqRhHgwCd3vmpyA3eExYrIgaviLTHg/exec';
 const E = window.CapEngine;
 const KEY = 'caphub3_';
@@ -1115,6 +1212,10 @@ const IC = {
   can: '<svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="6.5" ry="2"/><path d="M5.5 5.5v13c0 1.1 2.9 2 6.5 2s6.5-.9 6.5-2v-13"/></svg>',
   ruler: '<svg class="i" viewBox="0 0 24 24"><path d="M4 17 17 4l3 3L7 20z"/><path d="m8 13 1.5 1.5M11 10l1.5 1.5M14 7l1.5 1.5"/></svg>',
   turn: '<svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="3.6"/><path d="M17.5 6.3 20 8.6l-3 .8"/></svg>',
+  section: '<svg class="i" viewBox="0 0 24 24"><path d="M5 6.5C5 5.1 8.1 4 12 4s7 1.1 7 2.5v11c0 1.4-3.1 2.5-7 2.5s-7-1.1-7-2.5z"/><path d="M12 4v16"/><path d="M12 9h7M12 13h7M12 17h6" stroke-opacity=".55"/></svg>',
+  tag: '<svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="17" r="2"/><path d="M7.5 15.5 14 9h6"/><path d="M14 13.5h6"/></svg>',
+  minimize: '<svg class="i" viewBox="0 0 24 24"><path d="M4 9h16M9 4v5M15 4v5"/><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/></svg>',
+  cube: '<svg class="i" viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>',
   lock: '<svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>',
   ok: '<svg class="i" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   no: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
@@ -1246,23 +1347,25 @@ const Lock = (function () {
   return { build, show, isOpen, lockNow, open: open_ };
 })();
 
-/* CapHub 3.0 — the element view.
-   A to-scale Three.js model of what the calculator just sized (units: mm),
-   with drawing-style dimension callouts laid over it. One orchestrated
-   moment — the film winds on, zinc is sprayed onto both ends, the element
-   drops into the can and the resin rises — plays when a calculator opens
-   and on "Wind again". Otherwise the element turns slowly in a cut-away can.
-   Falls back to a 2D section drawing when WebGL is not available. */
+/* CapHub 3.1 — the element view.
+   A to-scale model (units: mm) of what the calculator sized, drawn the way a
+   design engineer reads it: a half-section through the can, resin, winding,
+   zinc ends and core, with filled cut faces, outlines, part labels and
+   dimensions. "Section" off shows the whole element through a clear can.
+   One orchestrated moment plays when a calculator opens and on "Wind again":
+   the film winds on, zinc is sprayed, the element drops onto its bottom gap
+   and the resin rises. A 2D section drawing stands in when WebGL is missing. */
 const Stage = (function () {
   let T = null, R = null, scene, camera, controls, root = null, ready = false, failed = false, loading = null;
-  let spec = null, parts = null, tl = null, raf = 0, visible = true, dark = true, lastFit = null, camAnim = null;
-  let opts = Object.assign({ can: true, dims: true, turn: true }, load('stage', {}));
+  let spec = null, parts = null, tl = null, raf = 0, visible = true, lastFit = null, camAnim = null, keyLight = null, ground = null, clip = null;
+  let opts = Object.assign({ section: true, can: true, labels: true, dims: true, turn: true }, load('stage2', {}));
   const TEX = {};
+  let M = null;
   const now = () => performance.now() / 1000;
   const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
   const easeIO = (x) => x < 0 ? 0 : x > 1 ? 1 : x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
-  /* ---------- textures drawn on canvases ---------- */
+  /* ---------- textures ---------- */
   function canvasTex(w, h, draw, rep) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     draw(c.getContext('2d'), w, h);
@@ -1271,58 +1374,65 @@ const Stage = (function () {
     return t;
   }
   function makeTextures() {
-    // wound end face: hundreds of film layers as fine rings
-    TEX.end = canvasTex(1024, 1024, (g, w) => {
-      g.fillStyle = '#9aa6b5'; g.fillRect(0, 0, w, w);
-      const c = w / 2;
-      for (let r = c; r > 4; r -= 1.6) {
-        const s = 150 + Math.floor(70 * Math.random());
-        g.strokeStyle = 'rgb(' + s + ',' + (s + 8) + ',' + (s + 18) + ')'; g.lineWidth = 1.1;
-        g.beginPath(); g.arc(c, c, r, 0, Math.PI * 2); g.stroke();
-      }
-    });
-    TEX.zinc = canvasTex(512, 512, (g, w) => {
-      g.fillStyle = '#c4c9ce'; g.fillRect(0, 0, w, w);
-      for (let i = 0; i < 22000; i++) { const v = 165 + Math.floor(Math.random() * 80); g.fillStyle = 'rgba(' + v + ',' + v + ',' + (v + 3) + ',0.45)'; g.fillRect(Math.random() * w, Math.random() * w, 1 + Math.random() * 2, 1 + Math.random() * 2); }
-    }, true);
-    TEX.zinc.repeat.set(2, 2);
     TEX.side = canvasTex(1024, 64, (g, w, h) => {
       g.fillStyle = '#d3dbe6'; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 900; i++) { const v = 185 + Math.floor(Math.random() * 60); g.fillStyle = 'rgba(' + v + ',' + (v + 4) + ',' + (v + 10) + ',0.5)'; g.fillRect(Math.random() * w, 0, 1 + Math.random() * 2, h); }
     }, true);
-    TEX.shadow = canvasTex(256, 256, (g, w) => {
-      const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
-      gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = gr; g.fillRect(0, 0, w, w);
-    });
+    // film layers seen in the cut: fine lines parallel to the axis
+    TEX.layers = canvasTex(64, 8, (g, w, h) => {
+      g.fillStyle = '#c9d2de'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#8f9bab'; g.fillRect(0, 0, 9, h);
+      g.fillStyle = '#e4e9f0'; g.fillRect(30, 0, 4, h);
+    }, true);
+    TEX.layers.repeat.set(1.6, 1);
+    TEX.zinc = canvasTex(256, 256, (g, w) => {
+      g.fillStyle = '#c4c9ce'; g.fillRect(0, 0, w, w);
+      for (let i = 0; i < 9000; i++) { const v = 150 + Math.floor(Math.random() * 95); g.fillStyle = 'rgba(' + v + ',' + v + ',' + (v + 3) + ',0.5)'; g.fillRect(Math.random() * w, Math.random() * w, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6); }
+    }, true);
+    TEX.zinc.repeat.set(0.08, 0.08);
+    TEX.resin = canvasTex(256, 256, (g, w) => {
+      g.fillStyle = '#c99550'; g.fillRect(0, 0, w, w);
+      for (let i = 0; i < 2600; i++) { g.fillStyle = 'rgba(255,236,200,' + (Math.random() * 0.18) + ')'; const r = 0.6 + Math.random() * 1.6; g.beginPath(); g.arc(Math.random() * w, Math.random() * w, r, 0, 7); g.fill(); }
+    }, true);
+    TEX.resin.repeat.set(0.05, 0.05);
   }
-  // A film ribbon: metallised body, darker heavy edge, clear free margin.
   function ribbonTex(heavyFrac, marginFrac, flip) {
     return canvasTex(512, 256, (g, w, h) => {
       g.fillStyle = '#c8d2df'; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.25) + ')'; g.fillRect(Math.random() * w, 0, 2, h); }
       const hh = Math.max(3, heavyFrac * h), mm = Math.max(2, marginFrac * h);
       g.fillStyle = '#8f8a80'; g.fillRect(0, flip ? h - hh : 0, w, hh);
-      g.fillStyle = 'rgba(230,236,244,0.35)'; g.clearRect(0, flip ? 0 : h - mm, w, mm); g.fillRect(0, flip ? 0 : h - mm, w, mm);
+      g.clearRect(0, flip ? 0 : h - mm, w, mm); g.fillStyle = 'rgba(230,236,244,0.35)'; g.fillRect(0, flip ? 0 : h - mm, w, mm);
     }, true);
   }
 
   /* ---------- materials ---------- */
-  let M = null;
   function makeMaterials() {
+    const D = T.DoubleSide, cl = () => [clip];
     M = {
-      core: new T.MeshStandardMaterial({ color: '#e6dfcf', roughness: 0.78, metalness: 0 }),
-      side: new T.MeshStandardMaterial({ color: '#dfe6ef', map: TEX.side, metalness: 0.95, roughness: 0.24 }),
-      end: new T.MeshStandardMaterial({ map: TEX.end, metalness: 0.85, roughness: 0.3 }),
-      zinc: new T.MeshStandardMaterial({ color: '#d4d8dc', map: TEX.zinc, metalness: 0.55, roughness: 0.62, transparent: true }),
-      zinc2: new T.MeshStandardMaterial({ color: '#b9c0c7', map: TEX.zinc, metalness: 0.55, roughness: 0.66, transparent: true }),
-      cover: new T.MeshPhysicalMaterial({ color: '#eef3fa', roughness: 0.1, metalness: 0, transparent: true, opacity: 0.2, clearcoat: 1, side: T.DoubleSide, depthWrite: false }),
-      wrap: new T.MeshPhysicalMaterial({ color: '#efe6cf', roughness: 0.15, metalness: 0, transparent: true, opacity: 0.2, clearcoat: 1, side: T.DoubleSide, depthWrite: false }),
-      can: new T.MeshStandardMaterial({ color: '#c9cfd6', metalness: 1, roughness: 0.32, side: T.DoubleSide }),
-      resin: new T.MeshPhysicalMaterial({ color: '#c08f4c', roughness: 0.3, metalness: 0, transparent: true, opacity: 0.42, side: T.DoubleSide, depthWrite: false }),
+      core: new T.MeshStandardMaterial({ color: '#e7e0cf', roughness: 0.8, side: D }),
+      coreCut: new T.MeshStandardMaterial({ color: '#d8cdb0', roughness: 0.9, side: D }),
+      side: new T.MeshStandardMaterial({ color: '#dfe6ef', map: TEX.side, metalness: 0.95, roughness: 0.24, side: D }),
+      layers: new T.MeshStandardMaterial({ map: TEX.layers, metalness: 0.5, roughness: 0.4, side: D }),
+      zinc: new T.MeshStandardMaterial({ color: '#d6dade', map: TEX.zinc, metalness: 0.55, roughness: 0.6, transparent: true, side: D }),
+      zinc2: new T.MeshStandardMaterial({ color: '#bac1c8', map: TEX.zinc, metalness: 0.55, roughness: 0.66, transparent: true, side: D }),
+      zincCut: new T.MeshStandardMaterial({ color: '#8f979f', map: TEX.zinc, metalness: 0.6, roughness: 0.55, transparent: true, side: D }),
+      cover: new T.MeshPhysicalMaterial({ color: '#eef3fa', roughness: 0.1, transparent: true, opacity: 0.22, clearcoat: 1, side: D, depthWrite: false }),
+      coverCut: new T.MeshStandardMaterial({ color: '#f1f4f8', roughness: 0.4, side: D }),
+      wrap: new T.MeshPhysicalMaterial({ color: '#efe6cf', roughness: 0.15, transparent: true, opacity: 0.22, clearcoat: 1, side: D, depthWrite: false }),
+      wrapCut: new T.MeshStandardMaterial({ color: '#eadfbf', roughness: 0.5, side: D }),
+      can: new T.MeshStandardMaterial({ color: '#cdd3da', map: TEX.side, metalness: 1, roughness: 0.3, side: D }),
+      canCut: new T.MeshStandardMaterial({ color: '#a1aab4', metalness: 0.9, roughness: 0.35, side: D }),
+      canGhost: new T.MeshPhysicalMaterial({ color: '#dfe6ee', metalness: 0.3, roughness: 0.15, transparent: true, opacity: 0.16, side: D, depthWrite: false }),
+      resin: new T.MeshStandardMaterial({ color: '#c58f47', roughness: 0.32, transparent: true, opacity: 0.92, side: D, clippingPlanes: cl() }),
+      resinCut: new T.MeshStandardMaterial({ color: '#d7a45e', map: TEX.resin, roughness: 0.5, side: D, clippingPlanes: cl() }),
+      resinGhost: new T.MeshPhysicalMaterial({ color: '#c8924a', roughness: 0.25, transparent: true, opacity: 0.3, side: D, depthWrite: false, clippingPlanes: cl() }),
+      boxGhost: new T.MeshPhysicalMaterial({ color: '#e9eef5', roughness: 0.2, transparent: true, opacity: 0.18, side: D, depthWrite: false }),
+      boxCut: new T.MeshStandardMaterial({ color: '#4b5566', roughness: 0.6, side: D }),
       press: new T.MeshStandardMaterial({ color: '#59626e', metalness: 0.9, roughness: 0.4 }),
-      box: new T.LineDashedMaterial({ color: '#da8d55', dashSize: 2.2, gapSize: 1.4 }),
-      shadow: new T.MeshBasicMaterial({ map: TEX.shadow, transparent: true, depthWrite: false, opacity: 0.9 })
+      line: new T.LineBasicMaterial({ color: '#0b1220', transparent: true, opacity: 0.45 }),
+      lineCl: new T.LineBasicMaterial({ color: '#0b1220', transparent: true, opacity: 0.45, clippingPlanes: cl() }),
+      shadow: new T.ShadowMaterial({ opacity: 0.26 })
     };
   }
 
@@ -1335,20 +1445,27 @@ const Stage = (function () {
         const test = document.createElement('canvas');
         if (!(test.getContext('webgl2') || test.getContext('webgl'))) throw new Error('no webgl');
         T = await import('./vendor/three-lite.js');
-        R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
+        R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
         R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
         R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1.05;
+        R.localClippingEnabled = true;
+        R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+        clip = new T.Plane(new T.Vector3(0, -1, 0), 1e6);
         scene = new T.Scene();
         const pm = new T.PMREMGenerator(R);
         scene.environment = pm.fromScene(new T.RoomEnvironment(), 0.035).texture;
         scene.add(new T.HemisphereLight('#e4ecff', '#1b2335', 0.55));
-        const key = new T.DirectionalLight('#fff1e2', 2.1); key.position.set(80, 140, 110); scene.add(key);
-        const rim = new T.DirectionalLight('#a9c8ff', 1.3); rim.position.set(-120, 60, -90); scene.add(rim);
-        camera = new T.PerspectiveCamera(30, 1, 0.5, 5000);
+        keyLight = new T.DirectionalLight('#fff1e2', 2.0); keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(2048, 2048); keyLight.shadow.bias = -0.0004; keyLight.shadow.radius = 4;
+        scene.add(keyLight); scene.add(keyLight.target);
+        const rim = new T.DirectionalLight('#a9c8ff', 1.2); rim.position.set(-120, 60, -90); scene.add(rim);
+        const fillL = new T.DirectionalLight('#ffffff', 0.5); fillL.position.set(40, 20, 160); scene.add(fillL);
+        camera = new T.PerspectiveCamera(30, 1, 0.5, 6000);
         controls = new T.OrbitControls(camera, cv);
         controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false; controls.rotateSpeed = 0.7;
-        controls.minPolarAngle = 0.15; controls.maxPolarAngle = Math.PI * 0.62;
-        controls.addEventListener('change', () => { lastFit && (lastFit.user = true); });
+        controls.addEventListener('change', () => { if (lastFit) lastFit.user = true; });
+        controls.addEventListener('start', () => { controls._moving = true; loop(); });
+        controls.addEventListener('end', () => { setTimeout(() => { controls._moving = false; }, 600); });
         makeTextures(); makeMaterials();
         new ResizeObserver(resize).observe($('#stage'));
         new IntersectionObserver((en) => { visible = en[0].isIntersecting; if (visible) loop(); }).observe($('#stage'));
@@ -1356,7 +1473,7 @@ const Stage = (function () {
         resize(); ready = true;
         if (spec) build(spec, true);
         loop();
-      } catch (e) { failed = true; if (spec) flat2d(spec); }
+      } catch (e) { failed = true; if (spec) flat2d(spec); chips(); }
     })();
     return loading;
   }
@@ -1369,247 +1486,280 @@ const Stage = (function () {
     loop();
   }
 
-  /* ---------- building the model ---------- */
+  /* ---------- geometry helpers ---------- */
   function dispose(o) { o.traverse((c) => { if (c.geometry) c.geometry.dispose(); }); }
   function clear() { if (root) { scene.remove(root); dispose(root); root = null; } parts = null; }
-  function tube(rIn, rOut, h, seg) {
-    // annulus solid of revolution: inner wall, top, outer wall, bottom
-    const pts = [new T.Vector2(rIn, 0), new T.Vector2(rOut, 0), new T.Vector2(rOut, h), new T.Vector2(rIn, h), new T.Vector2(rIn, 0)];
-    return new T.LatheGeometry(pts, seg || 96);
+  // A solid of revolution from a closed (r, y) profile. In section mode only the
+  // back half (z ≤ 0) is built and the cut at z = 0 is filled and outlined.
+  function revolve(profile, mat, cutMat, o) {
+    o = o || {};
+    const half = opts.section;
+    const g = new T.Group();
+    const pts = profile.map(p => new T.Vector2(Math.max(0, p[0]), p[1]));
+    const lathe = new T.LatheGeometry(pts.concat([pts[0].clone()]), o.seg || 96, half ? Math.PI / 2 : 0, half ? Math.PI : Math.PI * 2);
+    const m = new T.Mesh(lathe, mat); m.castShadow = o.shadow !== false && !mat.transparent; g.add(m);
+    const lineMat = mat.clippingPlanes ? M.lineCl : M.line;
+    if (half) {
+      // the mirrored face is built from mirrored points so it faces the viewer too (a scaled copy would face away and render dark)
+      const a = new T.ShapeGeometry(new T.Shape(pts)), b = new T.ShapeGeometry(new T.Shape(pts.map(p => new T.Vector2(-p.x, p.y))));
+      [a, b].forEach((geo) => {
+        const c = new T.Mesh(geo, cutMat); c.position.z = 0.003; g.add(c);
+        if (o.edges !== false) { const e = new T.LineSegments(new T.EdgesGeometry(geo), lineMat); e.position.z = 0.006; g.add(e); }
+      });
+    }
+    if (o.edges !== false && o.rims !== false) g.add(new T.LineSegments(new T.EdgesGeometry(lathe, 40), lineMat));
+    return g;
   }
-  function ring(r0, r1, seg) { const g = new T.RingGeometry(Math.max(0.01, r0), Math.max(r0 + 0.02, r1), seg || 128, 1); g.rotateX(-Math.PI / 2); return g; }
-  function sideCyl(r, h) { return new T.CylinderGeometry(r, r, h, 128, 1, true); }
-  function cutCyl(r, h, closed) { return new T.CylinderGeometry(r, r, h, 96, 1, !closed, CUT0, CUTL); }
-  const CUT0 = Math.PI * 0.44, CUTL = Math.PI * 1.5;  // open quarter faces the starting camera
 
+  /* ---------- building ---------- */
   function build(sp, play) {
+    try { buildIn(sp, play); } catch (e) { console.error('CapHub 3D', e); failed = true; clear(); flat2d(sp); chips(); }
+  }
+  function buildIn(sp, play) {
     spec = sp;
     if (failed || !ready) { if (failed) flat2d(sp); return; }
     $('#flat2d').hidden = sp.type !== 'decay'; $('#gl').style.visibility = sp.type === 'decay' ? 'hidden' : '';
-    if (sp.type === 'decay') { clear(); flat2d(sp); drawDims(); return; }
+    if (sp.type === 'decay') { clear(); flat2d(sp); drawOverlay(); return; }
     clear();
+    clip.constant = 1e6;
     root = new T.Group(); scene.add(root);
-    parts = { sp, el: new T.Group(), stages: [], ribbons: [] };
-    root.add(parts.el);
+    parts = { sp, ribbons: [] };
     if (sp.type === 'flat') buildFlat(sp); else buildWinding(sp);
-    // soft contact shadow
-    const span = Math.max(sp.can && opts.can ? sp.can.r : 0, outerR(sp)) * 3.2;
-    const sh = new T.Mesh(new T.PlaneGeometry(span, span), M.shadow); sh.rotation.x = -Math.PI / 2; sh.position.y = -0.05; root.add(sh); parts.shadow = sh;
+    const ext = extents();
+    const span = Math.max(ext.r * 6, ext.h * 3);
+    ground = new T.Mesh(new T.PlaneGeometry(span, span), M.shadow); ground.rotation.x = -Math.PI / 2; ground.position.y = ext.y0 - 0.05; ground.receiveShadow = true; root.add(ground);
+    const L = Math.max(ext.r, ext.h);
+    keyLight.position.set(L * 1.6, ext.h + L * 2.4, L * 2.2); keyLight.target.position.set(0, ext.h * 0.4, 0);
+    const sc = keyLight.shadow.camera; sc.left = -L * 2.2; sc.right = L * 2.2; sc.top = L * 2.2; sc.bottom = -L * 2.2; sc.near = 1; sc.far = L * 12; sc.updateProjectionMatrix();
+    applyLimits();
     fit(!lastFit || !lastFit.user);
     tl = null;
     if (play && !reduceMotion()) startTimeline(); else finalState();
     loop();
   }
-  function outerR(sp) { if (sp.type === 'flat') return Math.max(sp.wide, sp.D) / 2 + 3; const st = sp.stages[sp.stages.length - 1]; return (st ? st.r1 + (st.wrap || 0) : 5) + (sp.cover || 0); }
-
+  function extents() {
+    const sp = parts.sp;
+    if (sp.type === 'flat') { const b = sp.box; return { r: Math.max(b.h, b.w) / 2 + 1, h: b.l + 1, y0: -1 }; }
+    const c = parts.canDims;
+    if (c && opts.can) return { r: c.Rc + c.tw, h: Math.max(c.hc, parts.top), y0: -c.tb };
+    return { r: parts.rO, h: parts.top, y0: 0 };
+  }
   function buildWinding(sp) {
-    const H = sp.h, rc = sp.core / 2, el = parts.el;
-    const base = sp.can && opts.can ? 1.2 : 0;  // element sits on a spacer in the can
-    el.position.y = base; parts.base = base;
-    const core = new T.Mesh(tube(Math.max(0.2, rc - 0.7), rc, H + 1.4, 64), M.core); core.position.y = -0.7; el.add(core);
-    sp.stages.forEach((st, i) => {
-      const s = { st, side: new T.Mesh(sideCyl(st.r1, H), M.side), top: new T.Mesh(ring(st.r0, st.r1), M.end), bot: new T.Mesh(ring(st.r0, st.r1), M.end) };
-      s.side.position.y = H / 2; s.top.position.y = H + 0.01; s.bot.rotation.x = Math.PI; s.bot.position.y = -0.01;
-      el.add(s.side, s.top, s.bot);
-      if (st.wrap > 0) {
-        s.wrap = new T.Mesh(tube(st.r1, st.r1 + st.wrap, H * 0.996, 128), M.wrap); s.wrap.position.y = H * 0.002; el.add(s.wrap);
-      }
-      parts.stages.push(s);
-    });
-    const last = sp.stages[sp.stages.length - 1], rOut = last.r1 + (last.wrap || 0);
-    if (sp.cover > 0) { parts.cover = new T.Mesh(tube(rOut, rOut + Math.max(sp.cover, 0.12), H * 0.998, 128), M.cover); parts.cover.position.y = H * 0.001; el.add(parts.cover); }
-    const rZ = rOut + (sp.cover || 0);
-    const zt = Math.max(0.35, sp.zinc || 0.4) * (sp.emphZinc ? 1.6 : 1);
+    const H = sp.h, zt = sp.zinc > 0 ? sp.zinc : 0.15, gap = sp.gap || 0;
+    const rc = sp.core / 2, rci = Math.max(0.25, rc - Math.max(0.5, rc * 0.14));
+    const yb = gap + zt, yt = yb + H, top = yt + zt;
+    const last = sp.stages[sp.stages.length - 1], rW = last.r1 + (last.wrap || 0), rO = rW + (sp.cover || 0);
+    Object.assign(parts, { H, zt, gap, rc, rci, yb, yt, top, rW, rO });
+    const el = new T.Group(); root.add(el); parts.el = el;
+    el.add(revolve([[rci, gap], [rc, gap], [rc, top], [rci, top]], M.core, M.coreCut));
+    parts.stages = sp.stages.map((st) => { const g = new T.Group(); el.add(g); const o = { st, g, k: 1 }; setStage(o, 1, true); return o; });
+    if (sp.cover > 0) { parts.cover = revolve([[rW, yb], [rO, yb], [rO, yt], [rW, yt]], M.cover, M.coverCut, { shadow: false }); el.add(parts.cover); }
     parts.zinc = [];
-    if ((sp.emphZinc || sp.rings) && sp.stages.length > 1) {
-      sp.stages.forEach((st, i) => {
-        const r0 = i ? sp.stages[i - 1].r1 + (sp.stages[i - 1].wrap || 0) : rc, r1 = st.r1 + (st.wrap || 0);
-        [H, -zt].forEach((y) => { const z = new T.Mesh(tube(r0, r1, zt, 128), i % 2 ? M.zinc2 : M.zinc); z.position.y = y; el.add(z); parts.zinc.push(z); });
-      });
-    } else {
-      [H, -zt].forEach((y) => { const z = new T.Mesh(tube(rc, rZ, zt, 128), M.zinc); z.position.y = y; el.add(z); parts.zinc.push(z); });
-    }
-    parts.zt = zt; parts.rOut = rZ;
+    const rings = (sp.emphZinc || sp.rings) && sp.stages.length > 1
+      ? sp.stages.map((st, i) => [i ? sp.stages[i - 1].r1 + (sp.stages[i - 1].wrap || 0) : rc, st.r1 + (st.wrap || 0) + (i === sp.stages.length - 1 ? (sp.cover || 0) : 0)])
+      : [[rc, rO]];
+    rings.forEach((r, i) => [[gap, yb], [yt, top]].forEach(([a, b]) => {
+      const z = revolve([[r[0], a], [r[1], a], [r[1], b], [r[0], b]], i % 2 ? M.zinc2 : M.zinc, M.zincCut); el.add(z); parts.zinc.push(z);
+    }));
     if (sp.can) buildCan(sp);
   }
+  function setStage(o, k, edges) {
+    o.g.children.slice().forEach((c) => { o.g.remove(c); dispose(c); });
+    const st = o.st, r = st.r0 + (st.r1 - st.r0) * k;
+    if (k > 0.002) o.g.add(revolve([[st.r0, parts.yb], [r, parts.yb], [r, parts.yt], [st.r0, parts.yt]], M.side, M.layers, { edges, seg: edges ? 96 : 64 }));
+    if (k >= 1 && st.wrap > 0) o.g.add(revolve([[st.r1, parts.yb], [st.r1 + st.wrap, parts.yb], [st.r1 + st.wrap, parts.yt], [st.r1, parts.yt]], M.wrap, M.wrapCut, { edges, shadow: false }));
+    o.k = k;
+    return r;
+  }
   function buildCan(sp) {
-    const c = sp.can, g = new T.Group(); g.visible = !!opts.can;
-    const wall = 0.6, rc = c.r + wall / 2;
-    const w = new T.Mesh(cutCyl(rc, c.h), M.can); w.position.y = c.h / 2; g.add(w);
-    const lip = new T.Mesh(new T.RingGeometry(c.r, c.r + wall, 96, 1, CUT0, CUTL), M.can); lip.rotation.x = -Math.PI / 2; lip.position.y = c.h; g.add(lip);
-    const bottom = new T.Mesh(new T.CircleGeometry(rc, 96, CUT0, CUTL), M.can); bottom.rotation.x = -Math.PI / 2; bottom.position.y = 0.01; g.add(bottom);
+    const c = sp.can, Rc = c.r, tw = Math.max(0.5, Math.min(1.2, Rc * 0.035)), tb = Math.max(0.6, tw * 1.3);
+    parts.canDims = { Rc, tw, tb, hc: c.h, fill: c.fill };
+    const g = new T.Group(); g.visible = !!opts.can;
+    g.add(revolve([[0, -tb], [Rc + tw, -tb], [Rc + tw, c.h], [Rc, c.h], [Rc, 0], [0, 0]], opts.section ? M.can : M.canGhost, M.canCut, { rims: true, shadow: opts.section }));
     if (c.fill > 0) {
-      const rs = new T.Mesh(cutCyl(c.r - 0.05, c.fill, true), M.resin); rs.position.y = c.fill / 2; g.add(rs); parts.resin = rs;
+      const rE = parts.rO + 0.02, top = parts.top, gap = parts.gap, f = c.fill;
+      const prof = f >= top ? [[0, 0], [Rc, 0], [Rc, f], [0, f], [0, top + 0.02], [rE, top + 0.02], [rE, gap], [0, gap]]
+        : [[0, 0], [Rc, 0], [Rc, f], [rE, f], [rE, gap], [0, gap]];
+      if (gap <= 0.01) { prof.splice(prof.length - 1, 1); prof[prof.length - 1] = [rE, 0]; }
+      parts.resin = revolve(prof, opts.section ? M.resin : M.resinGhost, M.resinCut, { shadow: false });
+      g.add(parts.resin);
     }
     root.add(g); parts.can = g;
   }
-  function stadium(wide, thick) {
+  function stadium(wide, thick, halfOnly) {
     const s = new T.Shape(), r = thick / 2, a = Math.max(0, wide / 2 - r);
+    if (halfOnly) { s.moveTo(-a - r, 0); s.lineTo(a + r, 0); s.absarc(a, 0, r, 0, Math.PI / 2, false); s.lineTo(-a, r); s.absarc(-a, 0, r, Math.PI / 2, Math.PI, false); return s; }
     s.moveTo(-a, -r); s.lineTo(a, -r); s.absarc(a, 0, r, -Math.PI / 2, Math.PI / 2, false); s.lineTo(-a, r); s.absarc(-a, 0, r, Math.PI / 2, Math.PI * 1.5, false);
     return s;
   }
   function buildFlat(sp) {
-    const H = sp.h, el = parts.el;
+    const H = sp.h, b = sp.box, gap = sp.gap || 0, half = opts.section;
+    Object.assign(parts, { H, gap, top: gap + H, rO: Math.max(sp.wide, sp.D) / 2 });
+    const el = new T.Group(); root.add(el); parts.el = el;
+    // round winding, shown only while it is pressed
     const round = new T.Group();
-    const side = new T.Mesh(sideCyl(sp.D / 2, H), M.side); side.position.y = H / 2;
-    const top = new T.Mesh(ring(sp.core / 2, sp.D / 2), M.zinc); top.position.y = H + 0.01;
-    const bot = new T.Mesh(ring(sp.core / 2, sp.D / 2), M.zinc); bot.rotation.x = Math.PI; bot.position.y = -0.01;
-    round.add(side, top, bot); el.add(round); parts.round = round;
-    const ex = new T.ExtrudeGeometry(stadium(sp.wide, sp.thick), { depth: H, bevelEnabled: false, curveSegments: 40 });
-    ex.rotateX(-Math.PI / 2);
-    const pressed = new T.Mesh(ex, [M.zinc, M.side]); el.add(pressed); parts.pressed = pressed;
-    const b = sp.box;
-    const bg = new T.BoxGeometry(b.h, b.l, b.w);  // x = across the width, y = along the length, z = thickness
-    const box = new T.LineSegments(new T.EdgesGeometry(bg), M.box); box.computeLineDistances(); box.position.y = H / 2; root.add(box); parts.box = box;
-    const plate = () => new T.Mesh(new T.BoxGeometry(sp.D * 1.5, H + 6, 1.6), M.press);
-    parts.platens = [plate(), plate()]; parts.platens.forEach((p) => { p.position.y = H / 2; root.add(p); });
+    const side = new T.Mesh(new T.CylinderGeometry(sp.D / 2, sp.D / 2, H, 96, 1, true), M.side); side.position.y = gap + H / 2;
+    round.add(side); el.add(round); parts.round = round;
+    const ex = new T.ExtrudeGeometry(stadium(sp.wide, sp.thick, half), { depth: H, bevelEnabled: false, curveSegments: 32 });
+    ex.rotateX(-Math.PI / 2); ex.translate(0, gap, 0);
+    const pressed = new T.Group();
+    const pm = new T.Mesh(ex, [M.zinc, M.side]); pm.castShadow = true; pressed.add(pm);
+    pressed.add(new T.LineSegments(new T.EdgesGeometry(ex, 40), M.line));
+    if (half) { const cut = new T.Mesh(new T.PlaneGeometry(sp.wide, H), M.layers); cut.position.set(0, gap + H / 2, 0.003); pressed.add(cut); }
+    el.add(pressed); parts.pressed = pressed;
+    // box (inside size) and the resin that fills it
+    const bz = half ? b.w / 2 : b.w;
+    // in section the box's front face sits just behind the cut, so it never covers the cut faces
+    const boxG = new T.BoxGeometry(b.h + 1.2, b.l + 0.6, bz + (half ? 0.6 : 1.2)); boxG.translate(0, b.l / 2 - 0.3, half ? -bz / 2 - 0.35 : 0);
+    const box = new T.Group();
+    box.add(new T.Mesh(boxG, M.boxGhost)); box.add(new T.LineSegments(new T.EdgesGeometry(boxG), M.line));
+    const rsG = new T.BoxGeometry(b.h, b.l, bz); rsG.translate(0, b.l / 2, half ? -bz / 2 : 0);
+    const rs = new T.Mesh(rsG, half ? M.resin : M.resinGhost); box.add(rs); parts.resin = rs;
+    if (half) {
+      const sh = new T.Shape(); sh.moveTo(-b.h / 2, 0); sh.lineTo(b.h / 2, 0); sh.lineTo(b.h / 2, b.l); sh.lineTo(-b.h / 2, b.l); sh.lineTo(-b.h / 2, 0);
+      const hole = new T.Path(); hole.moveTo(-sp.wide / 2, gap); hole.lineTo(-sp.wide / 2, gap + H); hole.lineTo(sp.wide / 2, gap + H); hole.lineTo(sp.wide / 2, gap); hole.lineTo(-sp.wide / 2, gap); sh.holes.push(hole);
+      const cg = new T.ShapeGeometry(sh); const cm = new T.Mesh(cg, M.resinCut); cm.position.z = 0.002; box.add(cm);
+      const ce = new T.LineSegments(new T.EdgesGeometry(cg), M.lineCl); ce.position.z = 0.004; box.add(ce);
+    }
+    box.visible = !!opts.can; root.add(box); parts.box = box;
+    const plate = () => { const p = new T.Mesh(new T.BoxGeometry(sp.D * 1.5, H + 6, 1.6), M.press); p.position.y = gap + H / 2; return p; };
+    parts.platens = [plate(), plate()]; parts.platens.forEach((p) => root.add(p));
   }
 
   /* ---------- the orchestrated moment ---------- */
   function startTimeline() {
-    const sp = parts.sp;
-    const t0 = now();
-    if (sp.type === 'flat') { tl = { t0, kind: 'flat', dur: 2.2 }; return; }
+    const sp = parts.sp, t0 = now();
+    if (sp.type === 'flat') { tl = { t0, kind: 'flat', press: 1.8, resin: 0.9 }; tl.dur = tl.press + tl.resin + 0.2; applyTimeline(0); return; }
     const n = sp.stages.length;
-    const windT = Math.min(2.6, 1.5 + 0.45 * (n - 1));
-    tl = { t0, kind: 'wind', wind: windT, spray: 1.15, insert: sp.can && opts.can ? 1.0 : 0, resin: parts.resin && opts.can ? 0.9 : 0 };
+    const canOn = sp.can && opts.can;
+    tl = { t0, kind: 'wind', wind: Math.min(2.6, 1.5 + 0.45 * (n - 1)), spray: 1.1, insert: canOn ? 1.0 : 0, resin: parts.resin && canOn ? 0.9 : 0 };
     tl.dur = tl.wind + tl.spray + tl.insert + tl.resin + 0.2;
-    // two films feeding in
     const H = sp.h, film = sp.film || {};
     const heavy = film.kind === 'series' ? 0.12 : 0.08, mg = Math.min(0.2, (film.margin || 1.5) / Math.max(10, H));
     [0, 1].forEach((i) => {
       const tex = ribbonTex(heavy, mg, i === 1); tex.repeat.set(2, 1);
       const mat = new T.MeshStandardMaterial({ map: tex, metalness: 0.9, roughness: 0.28, side: T.DoubleSide, transparent: true });
-      const L = Math.max(30, outerR(sp) * 3.4);
-      const geo = new T.PlaneGeometry(L, H); geo.translate(L / 2, 0, 0);
+      const L = Math.max(30, parts.rO * 3.2);
+      const geo = new T.PlaneGeometry(L, H); geo.translate(L / 2, 0, 0); geo.rotateY(Math.PI / 2);
       const m = new T.Mesh(geo, mat); m.userData.tex = tex;
-      m.position.y = H / 2 + (i ? Math.min(2, (film.offset || 0)) : 0) + parts.base;
+      m.userData.y0 = parts.yb + H / 2 + (i ? Math.min(2, (film.offset || 0)) : 0); m.position.y = m.userData.y0;
       root.add(m); parts.ribbons.push(m);
     });
     parts.spray = sprayCloud(sp);
     applyTimeline(0);
   }
   function sprayCloud(sp) {
-    const N = 1100, pos = new Float32Array(N * 3), seed = new Float32Array(N * 4);
+    const N = 1000, pos = new Float32Array(N * 3), seed = new Float32Array(N * 4);
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage));
-    for (let i = 0; i < N; i++) { seed[i * 4] = Math.random(); seed[i * 4 + 1] = Math.random() * Math.PI * 2; seed[i * 4 + 2] = Math.sqrt(Math.random()); seed[i * 4 + 3] = Math.random() < 0.5 ? 1 : -1; }
-    const mat = new T.PointsMaterial({ color: '#ffb46e', size: Math.max(0.5, outerR(sp) * 0.045), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
-    const p = new T.Points(g, mat); p.userData = { seed, N }; p.frustumCulled = false; root.add(p);
+    for (let i = 0; i < N; i++) { seed[i * 4] = Math.random(); seed[i * 4 + 1] = Math.random() * Math.PI * (opts.section ? 1 : 2) + (opts.section ? Math.PI : 0); seed[i * 4 + 2] = Math.sqrt(Math.random()); seed[i * 4 + 3] = Math.random() < 0.5 ? 1 : -1; }
+    const mat = new T.PointsMaterial({ color: '#ffb46e', size: Math.max(0.5, parts.rO * 0.045), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false });
+    const p = new T.Points(g, mat); p.userData = { seed, N }; p.frustumCulled = false; parts.el.add(p);
     return p;
-  }
-  function stageRadius(s, k) { return s.st.r0 + (s.st.r1 - s.st.r0) * k; }
-  function setStage(s, k) {
-    const r = Math.max(s.st.r0 + 0.02, stageRadius(s, k));
-    s.side.geometry.dispose(); s.side.geometry = sideCyl(r, parts.sp.h);
-    s.top.geometry.dispose(); s.top.geometry = ring(s.st.r0, r); s.bot.geometry.dispose(); s.bot.geometry = ring(s.st.r0, r);
-    s.side.visible = s.top.visible = s.bot.visible = k > 0.001;
-    if (s.wrap) s.wrap.visible = k >= 1;
-    return r;
   }
   function applyTimeline(t) {
     const sp = parts.sp;
     if (tl.kind === 'flat') {
-      const k = easeIO((t - 0.3) / 1.4);
+      const k = easeIO((t - 0.25) / (tl.press - 0.45));
       const sx = 1 + (sp.wide / sp.D - 1) * k, sz = 1 + (sp.thick / sp.D - 1) * k;
       parts.round.visible = k < 1; parts.pressed.visible = k >= 1; parts.round.scale.set(sx, 1, sz);
-      const z = (sp.D / 2) * sz + 0.8 + (1 - ease(t / 0.3)) * sp.D * 0.6;
+      const z = (sp.D / 2) * sz + 0.8 + (1 - ease(t / 0.25)) * sp.D * 0.6;
       parts.platens[0].position.z = z; parts.platens[1].position.z = -z;
-      parts.platens.forEach((p) => { p.visible = t < tl.dur - 0.25; });
-      parts.box.visible = k >= 1;
+      parts.platens.forEach((p) => { p.visible = t < tl.press; });
+      const kr = ease((t - tl.press) / tl.resin);
+      clip.constant = kr >= 1 ? 1e6 : sp.box.l * kr;
+      parts.resin.visible = kr > 0.01;
       return;
     }
     const n = parts.stages.length, per = tl.wind / n;
-    // winding: one stage after another
-    let rNow = sp.core / 2, active = -1;
+    let rNow = sp.core / 2;
     parts.stages.forEach((s, i) => {
       const k = easeIO((t - i * per) / per);
-      const r = setStage(s, k);
-      if (k > 0 && k < 1) { rNow = r; active = i; } else if (k >= 1) rNow = s.st.r1 + (s.st.wrap || 0);
+      if (k !== s.k && !(k >= 1 && s.k >= 1)) setStage(s, k, false);
+      rNow = k > 0 && k < 1 ? s.st.r0 + (s.st.r1 - s.st.r0) * k : k >= 1 ? s.st.r1 + (s.st.wrap || 0) : rNow;
     });
     const winding = t < tl.wind;
     if (parts.cover) parts.cover.visible = !winding;
-    parts.el.rotation.y -= winding ? 0.22 * (6 / Math.max(3, rNow)) : 0;
+    if (!opts.section) parts.el.rotation.y -= winding ? 0.2 * (6 / Math.max(3, rNow)) : 0;
     parts.ribbons.forEach((m, i) => {
-      m.visible = winding || t < tl.wind + 0.25;
+      m.visible = t < tl.wind + 0.25;
       m.material.opacity = winding ? 1 : Math.max(0, 1 - (t - tl.wind) / 0.25);
-      m.position.z = rNow; m.position.x = 0;
-      m.rotation.y = i ? -0.16 : 0.12;
-      m.userData.tex.offset.x += winding ? 0.035 : 0;
+      m.position.x = rNow; m.rotation.y = i ? 0.22 : -0.1;
+      m.userData.tex.offset.x -= winding ? 0.035 : 0;
     });
-    // zinc spray onto both ends
     const ts = t - tl.wind, ks = ease(ts / tl.spray);
-    parts.zinc.forEach((z) => { z.visible = ts > 0; z.scale.y = Math.max(0.02, ks); z.material.opacity = ks; });
+    parts.zinc.forEach((z) => { z.visible = ts > 0; z.scale.y = 1; z.traverse((c) => { if (c.material && c.material.transparent && c.material.opacity !== undefined && c.isMesh) c.material.opacity = Math.max(0.02, ks); }); });
     const sp_ = parts.spray;
     if (sp_) {
       const on = ts > -0.1 && ts < tl.spray + 0.15;
       sp_.visible = on;
       if (on) {
-        const a = sp_.geometry.attributes.position.array, sd = sp_.userData.seed, rO = parts.rOut, H = sp.h, base = parts.base;
+        const a = sp_.geometry.attributes.position.array, sd = sp_.userData.seed, rO = parts.rO;
         const drop = 0.4 + rO * 0.9;
         for (let i = 0; i < sp_.userData.N; i++) {
           const ph = (sd[i * 4] + ts * 1.7) % 1, ang = sd[i * 4 + 1], rad = sd[i * 4 + 2] * rO, dir = sd[i * 4 + 3];
-          const yEnd = dir > 0 ? H + base + parts.zt : base - parts.zt;
-          const sx = Math.cos(ang) * rad * (0.35 + 0.65 * ph), sz = Math.sin(ang) * rad * (0.35 + 0.65 * ph);
-          a[i * 3] = sx; a[i * 3 + 1] = yEnd + dir * drop * (1 - ph); a[i * 3 + 2] = sz;
+          const yEnd = dir > 0 ? parts.top : parts.gap;
+          a[i * 3] = Math.cos(ang) * rad * (0.35 + 0.65 * ph); a[i * 3 + 1] = yEnd + dir * drop * (1 - ph); a[i * 3 + 2] = Math.sin(ang) * rad * (0.35 + 0.65 * ph);
         }
         sp_.geometry.attributes.position.needsUpdate = true;
         sp_.material.opacity = Math.min(1, Math.max(0, Math.min(ts + 0.1, tl.spray + 0.15 - ts) * 5)) * 0.85;
       }
     }
-    // into the can, then the resin
     const ti = ts - tl.spray, ki = tl.insert ? easeIO(ti / tl.insert) : 1;
     if (parts.can) {
-      const lift = (sp.can.h + 6) * (1 - ki);
-      parts.el.position.y = parts.base + (tl.insert ? lift : 0);
-      parts.can.visible = !!opts.can && (ts > 0 || !tl.insert);
-      if (parts.can.visible && tl.insert) parts.can.children.forEach((c) => { if (c !== parts.resin) c.material.opacity = 1; });
+      const lift = tl.insert ? Math.max(4, parts.top * 0.32) : 0;
+      parts.el.position.y = lift * (1 - ki);
+      parts.can.visible = !!opts.can && (!tl.insert || ti >= 0);
     }
+    parts.ribbons.forEach((m) => { m.position.y = m.userData.y0 + parts.el.position.y; });
     if (parts.resin) {
       const kr = tl.resin ? ease((ti - tl.insert) / tl.resin) : 1;
-      parts.resin.visible = kr > 0.01; parts.resin.scale.y = Math.max(0.01, kr); parts.resin.position.y = sp.can.fill * kr / 2;
+      clip.constant = kr >= 1 ? 1e6 : (parts.canDims ? parts.canDims.fill : 0) * kr;
+      parts.resin.visible = kr > 0.01;
     }
   }
   function finalState() {
     if (!parts) return;
     const sp = parts.sp;
-    if (sp.type === 'flat') { parts.round.visible = false; parts.pressed.visible = true; parts.platens.forEach((p) => { p.visible = false; }); parts.box.visible = true; return; }
-    parts.stages.forEach((s) => setStage(s, 1));
+    clip.constant = 1e6;
+    if (sp.type === 'flat') { parts.round.visible = false; parts.pressed.visible = true; parts.platens.forEach((p) => { p.visible = false; }); parts.resin.visible = true; return; }
+    parts.stages.forEach((s) => setStage(s, 1, true));
     if (parts.cover) parts.cover.visible = true;
-    parts.zinc.forEach((z) => { z.visible = true; z.scale.y = 1; z.material.opacity = 1; });
-    parts.ribbons.forEach((m) => { root.remove(m); m.geometry.dispose(); m.material.dispose(); });
+    parts.zinc.forEach((z) => { z.visible = true; z.traverse((c) => { if (c.isMesh && c.material.transparent && (c.material === M.zinc || c.material === M.zinc2 || c.material === M.zincCut)) c.material.opacity = 1; }); });
+    parts.ribbons.forEach((m) => { root.remove(m); m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); });
     parts.ribbons = [];
-    if (parts.spray) { root.remove(parts.spray); parts.spray.geometry.dispose(); parts.spray = null; }
-    parts.el.position.y = parts.base;
-    if (parts.resin) { parts.resin.visible = true; parts.resin.scale.y = 1; parts.resin.position.y = sp.can.fill / 2; }
+    if (parts.spray) { parts.el.remove(parts.spray); parts.spray.geometry.dispose(); parts.spray.material.dispose(); parts.spray = null; }
+    parts.el.position.y = 0;
+    if (parts.resin) parts.resin.visible = true;
   }
 
   /* ---------- camera ---------- */
+  function applyLimits() {
+    const sec = opts.section && spec && spec.type !== 'decay';
+    controls.minAzimuthAngle = sec ? -1.25 : -Infinity; controls.maxAzimuthAngle = sec ? 1.25 : Infinity;
+    controls.minPolarAngle = 0.18; controls.maxPolarAngle = Math.PI / 2 - 0.03;   // never from below
+  }
   function fit(reset) {
     if (!root) return;
-    const sp = parts.sp;
-    const showCan = sp.can && opts.can;
-    const rr = showCan ? Math.max(sp.can.r + 0.6, outerR(sp)) : outerR(sp);
-    const hh = showCan ? Math.max(sp.can.h, sp.h + 2) : sp.h + 2;
-    const el = $('#stage'), short = el.clientHeight < 520;
-    const ctr = new T.Vector3(0, hh * (short ? 0.6 : 0.55), 0);  // sits a little low, clear of the title
+    const ex = extents(), el = $('#stage');
+    const narrow = el.clientWidth < 700, wide = opts.labels && !narrow;
+    const rr = ex.r * (wide ? 2.05 : 1.25), hh = ex.h - ex.y0;
+    const ctr = new T.Vector3(0, ex.y0 + hh * 0.5 + hh * 0.06, 0);
     const vfov = camera.fov * Math.PI / 180, hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
-    const rad = Math.sqrt(rr * rr + (hh / 2) * (hh / 2)) * 1.12;
-    const narrow = el.clientWidth < 700;
-    const dist = rad / Math.sin(Math.min(vfov, hfov) / 2) * (narrow ? 1.3 : short ? 1.55 : 1.35);
-    const dir = reset || !lastFit ? new T.Vector3(Math.sin(0.62), 0.42, Math.cos(0.62)).normalize() : camera.position.clone().sub(controls.target).normalize();
+    const dist = Math.max((hh * 0.62 + (narrow ? 6 : 14)) / Math.tan(vfov / 2), rr / Math.tan(hfov / 2)) * (narrow ? 1.08 : 1.12) + ex.r;
+    const dir = reset || !lastFit ? new T.Vector3(Math.sin(0.42), 0.36, Math.cos(0.42)).normalize() : camera.position.clone().sub(controls.target).normalize();
     const to = ctr.clone().add(dir.multiplyScalar(dist));
-    controls.minDistance = dist * 0.35; controls.maxDistance = dist * 3;
+    controls.minDistance = dist * 0.3; controls.maxDistance = dist * 3;
     if (!lastFit || reduceMotion()) { camera.position.copy(to); controls.target.copy(ctr); }
     else camAnim = { t0: now(), from: camera.position.clone(), to, tf: controls.target.clone(), tt: ctr };
     lastFit = { user: reset ? false : (lastFit && lastFit.user) };
     controls.update();
   }
 
-  /* ---------- the render loop ---------- */
+  /* ---------- render loop ---------- */
   function loop() { if (!raf && ready && visible && !document.hidden) raf = requestAnimationFrame(frame); }
   function frame() {
     raf = 0;
-    if (!ready || !root) { drawDims(); return; }
+    if (!ready || !root) { drawOverlay(); return; }
     const t = now();
     let busy = false;
     if (camAnim) {
@@ -1622,118 +1772,182 @@ const Stage = (function () {
       applyTimeline(tt);
       if (tt >= tl.dur) { tl = null; finalState(); }
       busy = true;
-    } else if (opts.turn && !reduceMotion() && parts) { parts.el.rotation.y -= 0.0045; busy = true; }
+    } else if (opts.turn && !reduceMotion() && parts) {
+      if (opts.section) root.rotation.y = 0.2 * Math.sin(t * 0.42); else root.rotation.y -= 0.004;
+      busy = true;
+    }
     if (controls.update()) busy = true;
     R.render(scene, camera);
-    drawDims();
+    drawOverlay();
     if (busy || controls._moving) loop();
   }
 
-  /* ---------- dimension callouts ---------- */
-  function project(v) {
-    const p = v.clone().applyMatrix4(root.matrixWorld).project(camera), el = $('#stage');
-    return { x: (p.x + 1) / 2 * el.clientWidth, y: (1 - p.y) / 2 * el.clientHeight, behind: p.z > 1 };
+  /* ---------- dimensions and part labels ---------- */
+  function project(v, w, h) {
+    const p = v.clone().applyMatrix4(root.matrixWorld).project(camera);
+    return { x: (p.x + 1) / 2 * w, y: (1 - p.y) / 2 * h };
   }
-  function dimLine(a, b, label, key, side) {
-    const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
-    const ar = (p, s) => { const bx = p.x + s * ux * 7, by = p.y + s * uy * 7; return '<path class="arrow" d="M' + p.x + ' ' + p.y + 'L' + (bx + nx * 2.6) + ' ' + (by + ny * 2.6) + 'L' + (bx - nx * 2.6) + ' ' + (by - ny * 2.6) + 'Z"/>'; };
-    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-    let tx = mx, ty = my - 8, anchor = 'middle';
-    if (side === 'right') { tx = mx + 10; ty = my + 4; anchor = 'start'; }
-    if (side === 'below') { ty = my + 18; }
-    return '<g class="' + (key ? 'key' : '') + '"><line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"/>' + ar(a, 1) + ar(b, -1) +
-      '<text x="' + tx + '" y="' + ty + '" text-anchor="' + anchor + '">' + esc(label) + '</text></g>';
+  function screenPal() {
+    const cs = getComputedStyle(document.documentElement), g = (n, d) => cs.getPropertyValue(n).trim() || d;
+    return { line: g('--silver', '#C9D3E0'), key: g('--copper-ink', '#F0B58A'), text: g('--ink', '#E8EDF4'), sub: g('--ink-soft', '#9AA8BD'), halo: g('--stage-b', '#0A1220'), font: 'Archivo, system-ui, sans-serif' };
   }
-  function ext(a, b, key) { return '<g class="' + (key ? 'key' : '') + '"><line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke-opacity=".6"/></g>'; }
-  function drawDims() {
-    const svg = $('#dims');
-    if (!svg) return;
-    if (!opts.dims || !ready || !root || !parts || tl || camAnim) { svg.innerHTML = ''; return; }
-    const sp = parts.sp, V = (x, y, z) => new T.Vector3(x, y, z);
-    const c = camera.position.clone().sub(controls.target); const hv = new T.Vector3(c.x, 0, c.z).normalize();
-    const p = new T.Vector3(-hv.z, 0, hv.x);  // horizontal, square to the view
-    const base = parts.base || 0, out = [];
-    if (sp.type === 'flat') {
-      const H = sp.h, top = H + 3, wx = sp.wide / 2, tz = sp.thick / 2;
-      const a = project(V(-wx, top + 2, 0)), b = project(V(wx, top + 2, 0));
-      out.push(ext(project(V(-wx, H, 0)), a), ext(project(V(wx, H, 0)), b), dimLine(a, b, fmt(sp.wide, 2) + ' wide', true));
-      const r1 = project(V(wx + 4, 0, 0)), r2 = project(V(wx + 4, H, 0));
-      out.push(dimLine(r1, r2, fmt(H, 2) + ' long', false, 'right'));
-      const t1 = project(V(0, -3, -tz)), t2 = project(V(0, -3, tz));
-      out.push(dimLine(t1, t2, fmt(sp.thick, 2) + ' thick', false, 'below'));
-    } else {
-      const H = sp.h, rO = parts.rOut, zt = parts.zt;
-      const lift = Math.max(3, H * 0.14);
-      const y0 = base + H + zt;
-      const A = V(-p.x * rO, y0, -p.z * rO), B = V(p.x * rO, y0, p.z * rO);
-      const a = project(V(A.x, y0 + lift, A.z)), b = project(V(B.x, y0 + lift, B.z));
-      out.push(ext(project(A), a, true), ext(project(B), b, true), dimLine(a, b, 'Ø ' + fmt(2 * rO, 2), true));
-      const g = rO + Math.max(3, rO * 0.35);
-      const s1 = project(V(p.x * g, base, p.z * g)), s2 = project(V(p.x * g, base + H, p.z * g));
-      out.push(ext(project(V(p.x * rO, base, p.z * rO)), s1), ext(project(V(p.x * rO, base + H, p.z * rO)), s2));
-      out.push(dimLine(s1, s2, fmt(H, 2) + ' high', false, 'right'));
-      if (sp.can && opts.can && parts.can) {
-        const rc = sp.can.r, yb = -Math.max(3, rc * 0.25);
-        const c1 = project(V(-p.x * rc, yb, -p.z * rc)), c2 = project(V(p.x * rc, yb, p.z * rc));
-        out.push(ext(project(V(-p.x * rc, 0, -p.z * rc)), c1), ext(project(V(p.x * rc, 0, p.z * rc)), c2), dimLine(c1, c2, 'can bore Ø ' + fmt(2 * rc, 2), false, 'below'));
+  const PRINT_PAL = { line: '#56627a', key: '#9E5624', text: '#111827', sub: '#4b5563', halo: '#F4F6F9', font: 'Arial, Helvetica, sans-serif' };
+  function overlaySvg(pal, w, h, forPrint) {
+    if (!ready || !root || !parts || (!forPrint && (tl || camAnim))) return '';
+    const sp = parts.sp, V = (x, y, z) => new T.Vector3(x, y, z || 0), P = (v) => project(v, w, h);
+    const narrow = w < 640, fs = narrow ? 11 : 12.5;
+    const txt = (x, y, s, anchor, color, weight, size) => '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + anchor + '" fill="' + color + '" font-family="' + pal.font + '" font-size="' + (size || fs) + '" font-weight="' + (weight || 600) + '" paint-order="stroke" stroke="' + pal.halo + '" stroke-opacity=".85" stroke-width="3.5" stroke-linejoin="round">' + esc(s) + '</text>';
+    const ln = (a, b, color, op, dash) => '<line x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + b.x.toFixed(1) + '" y2="' + b.y.toFixed(1) + '" stroke="' + color + '" stroke-width="1" stroke-opacity="' + (op || 1) + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>';
+    const arrow = (p, ux, uy, color) => { const bx = p.x + ux * 7, by = p.y + uy * 7, nx = -uy, ny = ux; return '<path d="M' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + 'L' + (bx + nx * 2.6).toFixed(1) + ' ' + (by + ny * 2.6).toFixed(1) + 'L' + (bx - nx * 2.6).toFixed(1) + ' ' + (by - ny * 2.6).toFixed(1) + 'Z" fill="' + color + '"/>'; };
+    const out = [], pts = [];
+    // a dimension: extension lines from e1/e2 to the dimension line a–b, text placed by `pos`
+    function dim(e1, a, e2, b, label, key, pos) {
+      const A = P(a), B = P(b), E1 = P(e1), E2 = P(e2), col = key ? pal.key : pal.line;
+      const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+      out.push(ln(E1, A, col, 0.55), ln(E2, B, col, 0.55), ln(A, B, col), arrow(A, ux, uy, col), arrow(B, -ux, -uy, col));
+      const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+      if (pos === 'left' || pos === 'right') {
+        // vertical dimensions: text runs along the line, beside it
+        const ox = pos === 'left' ? mx - 7 : mx + 7;
+        out.push(txt(ox, my, label, 'middle', key ? pal.key : pal.text).replace('<text ', '<text transform="rotate(-90 ' + ox.toFixed(1) + ' ' + my.toFixed(1) + ')" '));
       }
+      else if (pos === 'below') out.push(txt(mx, my + 17, label, 'middle', key ? pal.key : pal.text));
+      else out.push(txt(mx, my - 8, label, 'middle', key ? pal.key : pal.text));
+      pts.push(A, B);
     }
-    svg.innerHTML = out.join('');
+    const labels = [];
+    const N = sp.notes || {};
+    const lab = (key, p3, side, n) => { if (n && n[0]) labels.push({ key, a: P(p3), side, t1: n[0], t2: n[1] || '' }); };
+    if (sp.type === 'flat') {
+      const b = sp.box, H = parts.H, gap = parts.gap;
+      if (opts.dims) {
+        dim(V(-sp.wide / 2, gap + H), V(-sp.wide / 2, b.l + 4), V(sp.wide / 2, gap + H), V(sp.wide / 2, b.l + 4), 'W ' + fmt(sp.wide, 2), true, 'above');
+        dim(V(-b.h / 2, 0), V(-b.h / 2 - 5, 0), V(-b.h / 2, b.l), V(-b.h / 2 - 5, b.l), 'Box L ' + fmt(b.l, 1), false, 'left');
+        dim(V(sp.wide / 2, gap), V(b.h / 2 + 5, gap), V(sp.wide / 2, gap + H), V(b.h / 2 + 5, gap + H), 'Ele. L ' + fmt(H, 2), false, 'right');
+      }
+      if (opts.labels) {
+        lab('el', V(-sp.wide * 0.25, gap + H * 0.6), 'L', N.el); lab('box', V(b.h / 2, b.l * 0.85, opts.section ? 0 : b.w / 2), 'R', N.box);
+        lab('resin', V((sp.wide / 2 + b.h / 2) / 2, b.l * 0.45), 'R', N.resin); lab('gap', V(sp.wide * 0.15, gap / 2), 'R', N.gap);
+      }
+      [V(-b.h / 2, 0), V(b.h / 2, 0), V(-b.h / 2, b.l), V(b.h / 2, b.l)].forEach((v) => pts.push(P(v)));
+    } else {
+      const { rO, gap, top, yb, yt, rc, rci } = parts, cd = parts.canDims, canOn = cd && opts.can;
+      const g = Math.max(3, rO * 0.18);
+      if (opts.dims) {
+        const lift = Math.max(3, (top - gap) * 0.1) + (canOn ? Math.max(0, cd.hc - top) : 0);
+        dim(V(-rO, top), V(-rO, top + lift), V(rO, top), V(rO, top + lift), 'Ele. OD Ø ' + fmt(2 * rO, 2), true, 'above');
+        const xl = -((canOn ? cd.Rc + cd.tw : rO) + g);
+        dim(V(-rO, gap), V(xl, gap), V(-rO, top), V(xl, top), 'Ele. ht ' + fmt(top - gap, 2), false, 'left');
+        if (canOn) {
+          const yb2 = -cd.tb - Math.max(3, cd.hc * 0.08);
+          dim(V(-cd.Rc, -cd.tb), V(-cd.Rc, yb2), V(cd.Rc, -cd.tb), V(cd.Rc, yb2), 'Can ID Ø ' + fmt(2 * cd.Rc, 2), false, 'below');
+          const xr = cd.Rc + cd.tw + g;
+          dim(V(cd.Rc + cd.tw, 0), V(xr, 0), V(cd.Rc + cd.tw, cd.hc), V(xr, cd.hc), 'Can ht ' + fmt(cd.hc, 1), false, 'right');
+        }
+      }
+      if (opts.labels) {
+        const st = sp.stages, ws = N.winding || [];
+        st.forEach((s, i) => lab('w' + i, V(-(s.r0 + s.r1) / 2, yb + (yt - yb) * (0.62 - 0.12 * i)), 'L', ws[i]));
+        lab('core', V(-(rci + rc) / 2, yb + (yt - yb) * 0.2), 'L', N.core);
+        lab('zinc', V(-(rc + rO) * 0.62, yt + (top - yt) / 2), 'L', N.zinc);
+        if (sp.cover > 0.05) lab('cover', V(-(rO - sp.cover / 2), yb + (yt - yb) * 0.9), 'L', N.cover);
+        if (canOn) {
+          const mid = (rO + cd.Rc) / 2;
+          lab('can', V(cd.Rc + cd.tw / 2, cd.hc * 0.82), 'R', N.can);
+          if (cd.fill > 0) { lab('level', V(mid, cd.fill), 'R', N.level); lab('resin', V(mid, Math.max(gap + 1, cd.fill * 0.45)), 'R', N.resin); }
+          lab('gap', V(rO * 0.55, gap * 0.5), 'R', N.gap);
+        }
+      }
+      const R0 = canOn ? cd.Rc + cd.tw : rO, y0 = canOn ? -cd.tb : 0, y1 = canOn ? Math.max(cd.hc, top) : top;
+      [V(-R0, y0), V(R0, y0), V(-R0, y1), V(R0, y1), V(0, y0, -R0), V(0, y1, -R0)].forEach((v) => pts.push(P(v)));
+    }
+    // labels in two columns beside the model, spread so they never overlap
+    if (labels.length) {
+      let minX = Infinity, maxX = -Infinity; pts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); });
+      const keep = narrow ? ['w0', 'el', 'can', 'resin', 'gap'] : null;
+      const use = keep ? labels.filter((l) => keep.includes(l.key)) : labels;
+      const top0 = narrow ? 70 : 118, bot = h - (narrow ? 56 : 64), stepY = narrow ? 30 : 36;
+      ['L', 'R'].forEach((side) => {
+        const col = use.filter((l) => l.side === side).sort((a, b) => a.a.y - b.a.y);
+        if (!col.length) return;
+        const wMax = Math.max.apply(null, col.map((l) => Math.max(l.t1.length, l.t2.length) * (fs * 0.56)));
+        let x = side === 'L' ? minX - 26 : maxX + 26;
+        x = side === 'L' ? Math.max(wMax + 10, x) : Math.min(w - wMax - 10, x);
+        let y = top0;
+        const ys = col.map((l) => { y = Math.max(y, Math.min(bot, l.a.y)); const v = y; y += stepY; return v; });
+        // if they ran past the bottom, push the stack up
+        const over = ys[ys.length - 1] - bot; if (over > 0) for (let i = 0; i < ys.length; i++) ys[i] = Math.max(top0, ys[i] - over);
+        col.forEach((l, i) => {
+          const ly = ys[i], ex = side === 'L' ? x + 6 : x - 6;
+          out.push('<path d="M' + l.a.x.toFixed(1) + ' ' + l.a.y.toFixed(1) + 'L' + ex.toFixed(1) + ' ' + (ly - 4).toFixed(1) + 'L' + x.toFixed(1) + ' ' + (ly - 4).toFixed(1) + '" fill="none" stroke="' + pal.line + '" stroke-width="1" stroke-opacity=".7"/>');
+          out.push('<circle cx="' + l.a.x.toFixed(1) + '" cy="' + l.a.y.toFixed(1) + '" r="2.6" fill="' + pal.key + '" stroke="' + pal.halo + '" stroke-width="1.2"/>');
+          const anc = side === 'L' ? 'end' : 'start', tx = side === 'L' ? x - 4 : x + 4;
+          out.push(txt(tx, ly, l.t1, anc, pal.text, 650));
+          if (l.t2) out.push(txt(tx, ly + fs + 1, l.t2, anc, pal.sub, 500, fs - 1));
+        });
+      });
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + out.join('') + '</svg>';
+  }
+  function drawOverlay() {
+    const host = $('#dims'); if (!host) return;
+    const el = $('#stage');
+    if (!ready || !root || !parts || tl || camAnim || (!opts.dims && !opts.labels)) { host.innerHTML = ''; return; }
+    const s = overlaySvg(screenPal(), el.clientWidth, el.clientHeight);
+    host.innerHTML = s.replace(/^<svg[^>]*>|<\/svg>$/g, '');
   }
 
   /* ---------- 2D: section drawing (fallback, print) and decay chart ---------- */
   function section(sp, o) {
     o = o || {};
     if (sp.type === 'decay') return decay(sp, o);
-    const ink = o.ink || 'currentColor', thin = o.thin || 1;
+    const ink = o.ink || 'currentColor', paper = o.paper || '#fff';
+    const style = '<style>path,line,rect{vector-effect:non-scaling-stroke}text{paint-order:stroke;stroke:' + paper + ';stroke-width:3px;stroke-linejoin:round}</style>';
     if (sp.type === 'flat') {
-      const W = sp.wide, Tk = sp.thick, L = sp.h, b = sp.box, gap = Math.max(W, L) * 0.25, fs = Math.max(W + b.h, L) * 0.05;
-      const vw = b.h + gap + b.l + 40, vh = Math.max(b.w, b.l) + 40;
-      const r = Tk / 2, a = W / 2 - r, cx = 20 + b.h / 2, cy = 20 + Math.max(b.w, b.l) / 2;
+      const W = sp.wide, Tk = sp.thick, L = sp.h, b = sp.box, gap = sp.gap || 0, fs = Math.max(b.h + b.w, b.l) * 0.06;
+      const gx = b.w + 14, vw = 12 + b.h + gx + b.l + 12, vh = Math.max(b.w, b.l) + 12 + fs * 3;
+      const cx = 12 + b.h / 2, cy = 6 + fs * 1.6 + Math.max(b.w, b.l) / 2;
+      const r = Tk / 2, a = W / 2 - r;
       const end = 'M' + (cx - a) + ' ' + (cy - r) + 'H' + (cx + a) + 'A' + r + ' ' + r + ' 0 0 1 ' + (cx + a) + ' ' + (cy + r) + 'H' + (cx - a) + 'A' + r + ' ' + r + ' 0 0 1 ' + (cx - a) + ' ' + (cy - r) + 'Z';
-      const sx = 20 + b.h + gap, sy = cy - L / 2;
-      return '<svg viewBox="0 0 ' + vw + ' ' + vh + '" xmlns="http://www.w3.org/2000/svg" font-family="Archivo, sans-serif" font-size="' + fs + '" fill="none" stroke="' + ink + '" stroke-width="' + thin + '"><style>path,rect,line{vector-effect:non-scaling-stroke}</style>' +
-        '<rect x="' + (cx - b.h / 2) + '" y="' + (cy - b.w / 2) + '" width="' + b.h + '" height="' + b.w + '" stroke-dasharray="2 1.4"/>' +
-        '<path d="' + end + '" fill="' + (o.fill || 'rgba(140,150,160,0.25)') + '"/>' +
-        '<rect x="' + sx + '" y="' + sy + '" width="' + L + '" height="' + Tk + '" fill="' + (o.fill || 'rgba(140,150,160,0.25)') + '" transform="translate(0 ' + (L / 2 - Tk / 2) + ')"/>' +
-        '<rect x="' + (sx - (b.l - L) / 2) + '" y="' + (cy - b.w / 2) + '" width="' + b.l + '" height="' + b.w + '" stroke-dasharray="2 1.4"/>' +
-        '<g fill="' + ink + '" stroke="none"><text x="' + cx + '" y="' + (cy - b.w / 2 - fs * 0.6) + '" text-anchor="middle">' + fmt(W, 2) + ' × ' + fmt(Tk, 2) + '</text>' +
-        '<text x="' + (sx + L / 2) + '" y="' + (cy - b.w / 2 - fs * 0.6) + '" text-anchor="middle">length ' + fmt(L, 2) + '</text>' +
-        '<text x="' + cx + '" y="' + (cy + b.w / 2 + fs * 1.4) + '" text-anchor="middle">box ' + fmt(b.l, 1) + ' × ' + fmt(b.w, 1) + ' × ' + fmt(b.h, 1) + '</text></g></svg>';
+      const sx = 12 + b.h + gx, sy = cy + b.l / 2;
+      return '<svg viewBox="0 0 ' + vw + ' ' + vh + '" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="' + fs + '" fill="none" stroke="' + ink + '">' + style +
+        '<rect x="' + (cx - b.h / 2) + '" y="' + (cy - b.w / 2) + '" width="' + b.h + '" height="' + b.w + '" fill="' + (o.resin || 'rgba(192,143,76,0.18)') + '"/>' +
+        '<path d="' + end + '" fill="' + (o.fill || 'rgba(140,150,160,0.3)') + '"/>' +
+        '<rect x="' + (sx - b.w / 2) + '" y="' + (sy - b.l) + '" width="' + b.w + '" height="' + b.l + '" fill="' + (o.resin || 'rgba(192,143,76,0.18)') + '"/>' +
+        '<rect x="' + (sx - Tk / 2) + '" y="' + (sy - gap - L) + '" width="' + Tk + '" height="' + L + '" fill="' + (o.fill || 'rgba(140,150,160,0.3)') + '"/>' +
+        '<g fill="' + ink + '"><text x="' + cx + '" y="' + (cy - b.w / 2 - fs * 0.6) + '" text-anchor="middle">' + fmt(W, 1) + ' × ' + fmt(Tk, 1) + ' in box ' + fmt(b.h, 1) + ' × ' + fmt(b.w, 1) + '</text>' +
+        '<text x="' + sx + '" y="' + (sy - b.l - fs * 0.6) + '" text-anchor="middle">' + 'Ele. L ' + fmt(L, 1) + ' in box L ' + fmt(b.l, 1) + ', bottom gap ' + fmt(gap, 1) + '</text></g></svg>';
     }
     const H = sp.h, last = sp.stages[sp.stages.length - 1], rO = last.r1 + (last.wrap || 0) + (sp.cover || 0), rc = sp.core / 2;
-    const can = sp.can, Rc = can ? can.r : rO, Hc = can ? can.h : H;
-    const pad = Rc * 0.55 + 10, fs = Math.max(2.6, Math.max(Rc * 2, Hc) * 0.045), zt = Math.max(0.3, sp.zinc || 0);
-    const vw = Rc * 2 + pad * 2, vh = Hc + pad * 2 + fs * 2;
-    const X = (x) => pad + Rc + x, Y = (y) => pad + fs * 1.5 + Hc - y, base = can ? 1.2 : 0;
-    const fill = o.fill || 'rgba(140,150,160,0.25)';
-    let s = '<svg viewBox="0 0 ' + vw + ' ' + vh + '" xmlns="http://www.w3.org/2000/svg" font-family="Archivo, sans-serif" font-size="' + fs + '" fill="none" stroke="' + ink + '" stroke-width="' + thin + '">';
-    s += '<style>path,line,rect{vector-effect:non-scaling-stroke}text{paint-order:stroke;stroke:' + (o.paper || '#fff') + ';stroke-width:' + (fs * 0.25) + 'px;stroke-linejoin:round}</style>';
-    s += '<defs><pattern id="hx" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.6" stroke="' + ink + '" stroke-width=".18"/></pattern></defs>';
+    const zt = Math.max(0.3, sp.zinc || 0), gap = sp.gap || 0, top = gap + 2 * zt + H;
+    const can = sp.can, Rc = can ? can.r : rO, Hc = can ? Math.max(can.h, top) : top, tb = can ? 0.8 : 0;
+    const fs = Math.max(1.6, Math.max(Rc * 2, Hc) * 0.036), pad = fs * 7;
+    const vw = Rc * 2 + pad * 2, vh = Hc + tb + fs * 6.5;
+    const X = (x) => pad + Rc + x, Y = (y) => fs * 3 + Hc - y;
+    const fill = o.fill || 'rgba(140,150,160,0.3)';
+    let s = '<svg viewBox="0 0 ' + vw + ' ' + vh + '" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="' + fs + '" fill="none" stroke="' + ink + '" stroke-width="1">' + style;
+    s += '<defs><pattern id="hx" width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.2" stroke="' + ink + '" stroke-width=".15"/></pattern></defs>';
     if (can) {
-      s += '<path d="M' + X(-Rc) + ' ' + Y(Hc) + 'V' + Y(0) + 'H' + X(Rc) + 'V' + Y(Hc) + '" stroke-width="' + (thin * 2.2) + '"/>';
-      if (can.fill > 0) s += '<rect x="' + X(-Rc) + '" y="' + Y(can.fill) + '" width="' + (2 * Rc) + '" height="' + can.fill + '" fill="' + (o.resin || 'rgba(192,143,76,0.18)') + '" stroke="none"/>';
+      if (can.fill > 0) s += '<rect x="' + X(-Rc) + '" y="' + Y(can.fill) + '" width="' + (2 * Rc) + '" height="' + can.fill + '" fill="' + (o.resin || 'rgba(192,143,76,0.2)') + '" stroke="none"/>';
+      s += '<path d="M' + X(-Rc) + ' ' + Y(can.h) + 'V' + Y(-tb) + 'H' + X(Rc) + 'V' + Y(can.h) + '" stroke-width="2"/>';
     }
-    // element: left half in section, right half in view
     sp.stages.forEach((st) => {
-      s += '<rect x="' + X(-st.r1) + '" y="' + Y(base + H) + '" width="' + (st.r1 - st.r0) + '" height="' + H + '" fill="url(#hx)"/>';
-      s += '<rect x="' + X(st.r0) + '" y="' + Y(base + H) + '" width="' + (st.r1 - st.r0) + '" height="' + H + '" fill="' + fill + '"/>';
-      if (st.wrap) s += '<rect x="' + X(-st.r1 - st.wrap) + '" y="' + Y(base + H) + '" width="' + st.wrap + '" height="' + H + '" fill="' + ink + '" fill-opacity=".5" stroke="none"/>';
+      s += '<rect x="' + X(-st.r1) + '" y="' + Y(gap + zt + H) + '" width="' + (st.r1 - st.r0) + '" height="' + H + '" fill="url(#hx)"/>';
+      s += '<rect x="' + X(st.r0) + '" y="' + Y(gap + zt + H) + '" width="' + (st.r1 - st.r0) + '" height="' + H + '" fill="' + fill + '"/>';
     });
-    if (sp.cover) s += '<rect x="' + X(-rO) + '" y="' + Y(base + H) + '" width="' + (2 * rO) + '" height="' + H + '"/>';
-    s += '<rect x="' + X(-rO) + '" y="' + Y(base + H + zt) + '" width="' + (rO - rc) + '" height="' + zt + '" fill="' + ink + '" stroke="none"/><rect x="' + X(rc) + '" y="' + Y(base + H + zt) + '" width="' + (rO - rc) + '" height="' + zt + '" fill="' + ink + '" stroke="none"/>';
-    s += '<rect x="' + X(-rO) + '" y="' + Y(base) + '" width="' + (rO - rc) + '" height="' + zt + '" fill="' + ink + '" stroke="none"/><rect x="' + X(rc) + '" y="' + Y(base) + '" width="' + (rO - rc) + '" height="' + zt + '" fill="' + ink + '" stroke="none"/>';
-    s += '<line x1="' + X(0) + '" y1="' + Y(Hc + 6) + '" x2="' + X(0) + '" y2="' + Y(-6) + '" stroke-dasharray="6 1.5 1 1.5" stroke-width="' + (thin * 0.7) + '"/>';
-    // dimensions
-    const arrow = (x, y, dir) => '<path d="M' + x + ' ' + y + 'l' + (dir * fs * 0.6) + ' ' + (-fs * 0.2) + 'v' + (fs * 0.4) + 'z" fill="' + ink + '" stroke="none"/>';
-    const yd = Y((can ? Hc : base + H) + fs * 1.1);
-    s += '<line x1="' + X(-rO) + '" y1="' + yd + '" x2="' + X(rO) + '" y2="' + yd + '"/>' + arrow(X(-rO), yd, 1) + arrow(X(rO), yd, -1);
-    s += '<text x="' + X(0) + '" y="' + (yd - fs * 0.45) + '" text-anchor="middle" fill="' + ink + '" stroke="none">Ø ' + fmt(2 * rO, 2) + '</text>';
-    const xh = X(Rc + fs * 1.4), ya = Y(base), yb = Y(base + H);
-    s += '<line x1="' + xh + '" y1="' + ya + '" x2="' + xh + '" y2="' + yb + '"/><path d="M' + xh + ' ' + yb + 'l' + (-fs * 0.2) + ' ' + (fs * 0.6) + 'h' + (fs * 0.4) + 'z" fill="' + ink + '" stroke="none"/><path d="M' + xh + ' ' + ya + 'l' + (-fs * 0.2) + ' ' + (-fs * 0.6) + 'h' + (fs * 0.4) + 'z" fill="' + ink + '" stroke="none"/>';
-    s += '<text x="' + (xh + fs * 0.5) + '" y="' + ((ya + yb) / 2) + '" fill="' + ink + '" stroke="none">' + fmt(H, 2) + '</text>';
-    const yc = Y(-fs * 1.4);
-    s += '<line x1="' + X(-rc) + '" y1="' + yc + '" x2="' + X(rc) + '" y2="' + yc + '"/><text x="' + X(0) + '" y="' + (yc + fs * 1.2) + '" text-anchor="middle" fill="' + ink + '" stroke="none">core Ø ' + fmt(sp.core, 2) + (can ? ', can bore Ø ' + fmt(2 * Rc, 2) : '') + '</text>';
+    [[gap, zt], [gap + zt + H, zt]].forEach(([y, t]) => { s += '<rect x="' + X(-rO) + '" y="' + Y(y + t) + '" width="' + (rO - rc) + '" height="' + t + '" fill="' + ink + '" stroke="none"/><rect x="' + X(rc) + '" y="' + Y(y + t) + '" width="' + (rO - rc) + '" height="' + t + '" fill="' + ink + '" stroke="none"/>'; });
+    s += '<line x1="' + X(0) + '" y1="' + Y(Hc + fs) + '" x2="' + X(0) + '" y2="' + Y(-fs) + '" stroke-dasharray="6 2 1 2" stroke-width=".7"/>';
+    const yd = Y(Hc) - fs * 1.4;
+    s += '<line x1="' + X(-rO) + '" y1="' + yd + '" x2="' + X(rO) + '" y2="' + yd + '"/>';
+    s += '<text x="' + X(0) + '" y="' + (yd - fs * 0.4) + '" text-anchor="middle" fill="' + ink + '">Ele. OD Ø ' + fmt(2 * rO, 2) + '</text>';
+    const xh = X(-Rc) - fs * 1.2;
+    s += '<line x1="' + xh + '" y1="' + Y(gap) + '" x2="' + xh + '" y2="' + Y(top) + '"/><text x="' + (xh - fs * 0.3) + '" y="' + ((Y(gap) + Y(top)) / 2) + '" text-anchor="end" fill="' + ink + '">' + fmt(top - gap, 2) + '</text>';
+    if (can) {
+      const xr = X(Rc) + fs * 1.2;
+      s += '<line x1="' + xr + '" y1="' + Y(0) + '" x2="' + xr + '" y2="' + Y(can.h) + '"/><text x="' + (xr + fs * 0.3) + '" y="' + ((Y(0) + Y(can.h)) / 2) + '" fill="' + ink + '">' + fmt(can.h, 1) + '</text>';
+      if (can.fill > 0) s += '<text x="' + (xr + fs * 0.3) + '" y="' + (Y(can.fill) + fs * 0.35) + '" fill="' + ink + '">resin fill ' + fmt(can.fill, 1) + '</text>';
+    }
+    s += '<text x="' + X(0) + '" y="' + (Y(-tb) + fs * 1.6) + '" text-anchor="middle" fill="' + ink + '">Core OD ' + fmt(sp.core, 1) + (can ? ', can ID ' + fmt(2 * Rc, 1) + ', bottom gap ' + fmt(gap, 1) : '') + '</text>';
     return s + '</svg>';
   }
   function nice(x) { const e = Math.pow(10, Math.floor(Math.log10(x))), f = x / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; }
@@ -1768,9 +1982,47 @@ const Stage = (function () {
     box.innerHTML = section(sp, { ink: cs.getPropertyValue('--ink-soft').trim() || '#9AA8BD', key: cs.getPropertyValue('--copper-ink').trim(), warn: cs.getPropertyValue('--warn').trim(), paper: cs.getPropertyValue('--stage-b').trim() });
   }
 
+  /* ---------- snapshot for the PDF ---------- */
+  function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+  async function snapshot() {
+    const el = $('#stage'), w = el.clientWidth, h = el.clientHeight;
+    if (!spec || spec.type === 'decay' || failed || !ready || !root || !parts || !w || !h) return null;
+    if (tl) { tl = null; finalState(); }
+    camAnim = null;
+    R.render(scene, camera);
+    const gl = R.domElement.toDataURL('image/png');
+    const k = 2, cv = document.createElement('canvas'); cv.width = w * k; cv.height = h * k;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#F4F6F9'; g.fillRect(0, 0, cv.width, cv.height);
+    try {
+      g.drawImage(await loadImg(gl), 0, 0, cv.width, cv.height);
+      const svg = overlaySvg(PRINT_PAL, w, h, true);
+      if (svg) g.drawImage(await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)), 0, 0, cv.width, cv.height);
+    } catch (e) { return null; }
+    // crop to the drawing (model, dimensions and labels) so it fills the frame on paper
+    const sm = document.createElement('canvas'), q = 4; sm.width = Math.ceil(cv.width / q); sm.height = Math.ceil(cv.height / q);
+    const sg = sm.getContext('2d'); sg.drawImage(cv, 0, 0, sm.width, sm.height);
+    const px = sg.getImageData(0, 0, sm.width, sm.height).data;
+    let x0 = sm.width, y0 = sm.height, x1 = 0, y1 = 0;
+    for (let y = 0; y < sm.height; y++) for (let x = 0; x < sm.width; x++) {
+      const i = (y * sm.width + x) * 4;
+      if (Math.abs(px[i] - 244) + Math.abs(px[i + 1] - 246) + Math.abs(px[i + 2] - 249) > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 <= x0 || y1 <= y0) return { url: cv.toDataURL('image/jpeg', 0.9), w, h };
+    let cx0 = x0 * q, cy0 = y0 * q, cw = (x1 - x0 + 1) * q, ch = (y1 - y0 + 1) * q;
+    const padX = cw * 0.05 + 12, padY = ch * 0.05 + 12;
+    cx0 -= padX; cy0 -= padY; cw += 2 * padX; ch += 2 * padY;
+    const want = 1.45;   // frame on the sheet is about 1.45 : 1
+    if (cw / ch < want) { const nw = ch * want; cx0 -= (nw - cw) / 2; cw = nw; } else { const nh = cw / want; cy0 -= (nh - ch) / 2; ch = nh; }
+    const out = document.createElement('canvas'); out.width = Math.round(cw); out.height = Math.round(ch);
+    const og = out.getContext('2d'); og.fillStyle = '#F4F6F9'; og.fillRect(0, 0, out.width, out.height);
+    og.drawImage(cv, -cx0, -cy0);
+    return { url: out.toDataURL('image/jpeg', 0.9), w: out.width, h: out.height };
+  }
+
   /* ---------- public ---------- */
   function update(sp, play) {
-    if (!sp) { spec = null; if (ready) clear(); $('#dims').innerHTML = ''; return; }
+    if (!sp) { spec = null; if (ready) clear(); $('#dims').innerHTML = ''; chips(); return; }
     if (sp.type === 'decay' || failed) { spec = sp; if (ready) clear(); flat2d(sp); chips(); return; }
     $('#flat2d').hidden = true; $('#gl').style.visibility = '';
     spec = sp; chips();
@@ -1782,23 +2034,24 @@ const Stage = (function () {
     if (!sp || sp.type === 'decay') { c.innerHTML = ''; $('#replay').hidden = true; return; }
     $('#replay').hidden = failed;
     $('#replay span').textContent = sp.type === 'flat' ? 'Press again' : 'Wind again';
-    const b = (k, label, icon) => '<button class="chip" data-chip="' + k + '" aria-pressed="' + !!opts[k] + '">' + IC[icon] + '<span>' + label + '</span></button>';
-    c.innerHTML = (sp.can ? b('can', 'Can', 'can') : '') + b('dims', 'Dimensions', 'ruler') + (failed ? '' : b('turn', 'Turn', 'turn'));
+    const b = (k, label, icon) => '<button class="chip" data-chip="' + k + '" aria-pressed="' + !!opts[k] + '" title="' + label + '">' + IC[icon] + '<span>' + label + '</span></button>';
+    c.innerHTML = failed ? b('dims', 'Dimensions', 'ruler') : b('section', 'Section', 'section') + ((sp.can || sp.type === 'flat') ? b('can', sp.type === 'flat' ? 'Box' : 'Can', 'can') : '') + b('labels', 'Labels', 'tag') + b('dims', 'Dimensions', 'ruler') + b('turn', 'Turn', 'turn');
   }
   function toggle(k) {
-    opts[k] = !opts[k]; save('stage', opts); chips();
-    if (k === 'can' && spec) build(spec, false); else loop();
+    opts[k] = !opts[k]; save('stage2', opts); chips();
+    if (!spec) return;
+    if (k === 'section' || k === 'can') { if (parts && parts.box && k === 'can') { parts.box.visible = opts.can; loop(); return; } lastFit = null; build(spec, false); }
+    else if (k === 'labels') { fit(false); loop(); }
+    else { if (k === 'turn' && !opts.turn && root) root.rotation.y = 0; loop(); }
   }
   function replay() { if (spec && ready && !failed) build(spec, true); }
-  function theme(d) { dark = d; if (spec && (failed || spec.type === 'decay')) flat2d(spec); }
+  function theme() { if (spec && (failed || spec.type === 'decay')) flat2d(spec); else loop(); }
   $('#sChips').addEventListener('click', (e) => { const b = e.target.closest('[data-chip]'); if (b) toggle(b.dataset.chip); });
-  window.addEventListener('pointerdown', () => { if (controls) { controls._moving = true; loop(); } });
-  window.addEventListener('pointerup', () => { if (controls) setTimeout(() => { controls._moving = false; }, 900); });
   $('#gl').addEventListener('wheel', () => loop(), { passive: true });
-  return { update, replay, theme, section, init, get failed() { return failed; } };
+  return { update, replay, theme, section, snapshot, init, resize, get failed() { return failed; } };
 })();
 
-/* CapHub 3.0 — the calculators: inputs, sums (via CapEngine) and results */
+/* CapHub 3.1 — the calculators: inputs, sums (via CapEngine), design checks and results */
 const num = (v) => { const n = typeof v === 'number' ? v : parseFloat(v); return isFinite(n) ? n : 0; };
 const blank = (v) => v === '' || v === null || v === undefined;
 const LAST = load('last', {});   // element diameters from the winding calculators, for the zinc calculator
@@ -1810,50 +2063,110 @@ const F = {
 };
 const PAIR = { preset: '', kind: 'pair', thick: 6, width: 30, widthB: '', margin: 1.5, cfm: 5, offset: 1 };
 const realOnly = (s, m) => m === 'real';
+const POT_DEF = { canHt: '', clearance: 6, gap: 2, htAbove: 5, zinc: 0.5, density: 1.41, ratio: 20, qty: 1 };
+// Can and resin fields, three to a row
+function potGroup(boreId) {
+  return { h: 'Can and potting', cols: 3, f: [
+    F.n(boreId, 'Can ID', 'mm', { tip: 'Can inside diameter' }), F.n('canHt', 'Can height', 'mm', { auto: true, tip: 'Can inside height. Blank: resin fill height + 3 mm' }), F.n('clearance', 'Clearance', 'mm', { tip: 'Can ID less element OD, at least' }),
+    F.n('gap', 'Bottom gap', 'mm', { tip: 'Gap under the element, filled with resin' }), F.n('htAbove', 'Resin above', 'mm', { tip: 'Resin height above the element top' }), F.n('zinc', 'Spray thk.', 'mm', { show: realOnly, tip: 'Zinc spray (schoopage) on each end; adds to the element height' }),
+    F.n('density', 'Resin density', 'g/cm³', { tip: 'Density of the mixed resin' }), F.n('ratio', 'Mix ratio', 'per 100', { tip: 'Hardener parts per 100 parts resin' }), F.n('qty', 'Batch qty', 'pcs', { tip: 'Elements potted from one mix' })
+  ] };
+}
+
+/* ---------------- potting: can, bottom gap, resin, zinc ---------------- */
+// el: { dia (over the cover), h (winding height), core, vol (element envelope, cm³) }
+function potting(s, m, k, el, bore) {
+  bore = num(bore);
+  const gap = Math.max(0, num(s.gap));
+  const zt = m === 'real' ? Math.max(0, num(s.zinc)) : 0;
+  const elH = el.h + 2 * zt, top = gap + elH, fill = top + num(s.htAbove);
+  const vol = el.vol + (zt ? 2 * Math.PI * Math.pow(el.dia / 2, 2) * zt / 1000 : 0);
+  const rs = E.resin({ canId: bore, fillHeight: fill, elementVol: vol, density: s.density, ratio: s.ratio }, m, k);
+  const canHt = blank(s.canHt) ? fill + 3 : num(s.canHt);
+  const fit = E.canFit(el.dia, bore, s.clearance);
+  const qty = Math.max(1, Math.floor(num(s.qty) || 1));
+  const z = zt ? E.zinc([el.dia], zt, el.core, m, k) : null;
+  const rows = [
+    { l: 'Bottom gap', v: gap, u: 'mm', n: 'under the element, filled with resin' },
+    { l: 'Ele. height' + (zt ? ' with spray' : ''), v: elH, u: 'mm' },
+    { l: 'Resin fill height', v: fill, u: 'mm', n: fmt(num(s.htAbove), 1) + ' mm above the element' + (blank(s.canHt) ? '' : ', ' + fmt(canHt - fill, 1) + ' mm below the rim') },
+    { l: 'Void volume', v: rs.void, u: 'cm³', n: 'can ' + fmt(rs.canVol, 2) + ' less element ' + fmt(vol, 2) },
+    { l: 'Resin + hardener wt.', v: null, txt: fmt(rs.partA, 2) + ' + ' + fmt(rs.hardener, 2), u: 'g' },
+    { l: 'Mix wt. per ele.', v: rs.total, u: 'g' },
+    qty > 1 ? { l: 'Mix wt. for ' + qty + ' ele.', v: rs.total * qty, u: 'g', d: 0 } : null,
+    z ? { l: 'Zn spray wt.', v: z.deposited[0], u: 'g', d: 2, n: fmt(z.consumed, 2) + ' g of wire' } : null,
+    fitRow(fit, s.clearance)
+  ].filter(Boolean);
+  const checks = [];
+  if (!(bore > 0)) checks.push(chk('info', 'No can given', 'Enter the can ID to check the fit and the resin.'));
+  else {
+    if (fit.fits) checks.push(chk('ok', 'Can fit OK', 'Ele. OD Ø' + fmt(el.dia, 2) + ' in can ID Ø' + fmt(bore, 2) + ', ' + fmt((bore - el.dia) / 2, 2) + ' mm each side.'));
+    else if (el.dia >= bore) checks.push(chk('bad', 'Element larger than can ID', 'Ele. OD Ø' + fmt(el.dia, 2) + ' will not go into can ID Ø' + fmt(bore, 2) + '.'));
+    else checks.push(chk('bad', 'Clearance too small', 'Needs can ID Ø' + fmt(el.dia + num(s.clearance), 1) + ' for ' + fmt(num(s.clearance), 1) + ' mm clearance; only ' + fmt(bore - el.dia, 2) + ' mm.'));
+    if (rs.rawVoid < 0) checks.push(chk('bad', 'No void for resin', 'The element is bigger than the can up to the resin fill height.'));
+    if (!blank(s.canHt)) {
+      const head = canHt - fill;
+      if (head < 0) checks.push(chk('bad', 'Resin above the can rim', 'Resin fill height ' + fmt(fill, 1) + ' mm, can height ' + fmt(canHt, 1) + ' mm.'));
+      else if (head < 3) checks.push(chk('warn', 'Little room above the resin', fmt(head, 1) + ' mm to the rim; the lid and terminals need space.'));
+      else checks.push(chk('ok', 'Resin fill height ' + fmt(fill, 1) + ' mm', fmt(head, 1) + ' mm below the can rim.'));
+    }
+  }
+  if (gap < k.minGap) checks.push(chk('warn', 'Bottom gap ' + fmt(gap, 1) + ' mm', 'Less than ' + fmt(k.minGap, 1) + ' mm under the element.'));
+  else checks.push(chk('ok', 'Bottom gap ' + fmt(gap, 1) + ' mm', 'Filled with resin, counted in the resin weight.'));
+  if (num(s.htAbove) < k.minOver) checks.push(chk('warn', 'Low resin above the element', fmt(num(s.htAbove), 1) + ' mm; at least ' + fmt(k.minOver, 1) + ' mm is usual.'));
+  if (zt && (zt < 0.3 || zt > 0.8)) checks.push(chk('warn', 'Spray thk. ' + fmt(zt, 2) + ' mm', 'Zinc spray is usually 0.3 to 0.8 mm.'));
+  return { gap, zt, elH, top, fill, vol, rs, canHt, fit, qty, z, rows, checks,
+    can: bore > 0 ? { r: bore / 2, h: canHt, fill: rs.rawVoid >= 0 ? fill : 0 } : null };
+}
+function chk(c, t, d) { return { c, t, d }; }
+// Film stress, active width and the series film layout
+function filmChecks(w, film, uEl, m, k, askVolts) {
+  const out = [];
+  const thick = num(film.thick), series = film.kind === 'series';
+  if (uEl > 0 && thick > 0) {
+    const per = series ? uEl / 2 : uEl, st = per / thick;
+    out.push(chk(st > k.maxStress * 1.15 ? 'bad' : st > k.maxStress ? 'warn' : 'ok', 'Film stress ' + fmt(st, 1) + ' V/µm',
+      fmt(per, 0) + ' V across ' + fmt(thick, 1) + ' µm' + (series ? ' (each of two sections)' : '') + '; your limit ' + fmt(k.maxStress, 0) + ' V/µm.'));
+  } else if (askVolts) out.push(chk('info', 'Film stress not checked', 'Enter the working voltage to check it.'));
+  const W = num(film.width);
+  if (W > 0 && w.activeWidth / W < 0.6) out.push(chk('warn', 'Only ' + fmt(100 * w.activeWidth / W, 0) + ' % of the width is active', 'Margins and offset take a lot of this film.'));
+  if (series && m === 'real') {
+    const inset = (W - (num(film.widthB) || W - 2)) / 2;
+    if (inset < 0.5 || inset > 3) out.push(chk('warn', 'Film B inset ' + fmt(inset, 2) + ' mm', 'Usually 0.5 to 3 mm each side so the zinc reaches only film A.'));
+  }
+  if (num(film.margin) < 1) out.push(chk('warn', 'Free margin ' + fmt(num(film.margin), 1) + ' mm', 'Under 1 mm risks flash-over at the edge.'));
+  return out;
+}
+function modeCheck(m) { return m === 'workbook' ? [chk('info', 'Workbook formulas', 'The numbers match Cap_Formula.xlsx. Use real-world physics for production.')] : []; }
 
 const MODS = {
   element: {
-    nav: 'element', title: 'Element', lead: 'One winding, sized from its capacitance, with the can and the resin to pot it.',
-    defaults: { mfd: 2.5, tol: 0, film: Object.assign({}, PAIR), coreOd: 9, coreWt: '', coverTurns: 10, canId: 26, clearance: 6, htAbove: 5, density: 1.41, ratio: 20, qty: 1 },
+    nav: 'element', title: 'Element', lead: 'One winding, sized from its capacitance, potted in its can.',
+    defaults: Object.assign({ mfd: 2.5, tol: 0, volts: '', film: Object.assign({}, PAIR), coreOd: 9, coreWt: '', coverTurns: 10, canId: 26 }, POT_DEF),
     groups: [
-      { h: 'Capacitance', f: [F.n('mfd', 'Capacitance', 'µF'), F.n('tol', 'Plus tolerance', '%', { hint: 'Wound this much over' })] },
+      { h: 'Capacitance', cols: 3, f: [F.n('mfd', 'Rated MFD', 'µF'), F.n('tol', 'Tolerance +', '%', { tip: 'Wound this much over the rated MFD' }), F.n('volts', 'Working volt', 'V', { auto: true, tip: 'AC working voltage on this element, for the film stress check' })] },
       { h: 'Film', film: true },
-      { h: 'Core and cover', f: [F.n('coreOd', 'Core OD', 'mm'), F.n('coverTurns', 'Cover turns', 'turns'), F.n('coreWt', 'Core weight', 'g', { auto: true, hint: 'Blank: from the width' })] },
-      { h: 'Can and resin', f: [F.n('canId', 'Can bore', 'mm'), F.n('clearance', 'Clearance', 'mm'), F.n('htAbove', 'Resin above element', 'mm'), F.n('density', 'Resin density', 'g/cm³'), F.n('ratio', 'Hardener per 100', 'parts'), F.n('qty', 'Elements in the batch', 'pcs')] }
+      { h: 'Core and cover', cols: 3, f: [F.n('coreOd', 'Core OD', 'mm'), F.n('coverTurns', 'Cover turns', 'turns'), F.n('coreWt', 'Core wt.', 'g', { auto: true, tip: 'Blank: from the film width' })] },
+      potGroup('canId')
     ],
     compute(s, m, k) {
       const w = E.winding({ mfd: s.mfd, tol: s.tol, coreOd: s.coreOd, coverTurns: s.coverTurns, film: s.film }, m, k);
       if (!w.ok) return { ok: false, errors: w.errors };
       const coreWt = blank(s.coreWt) ? E.coreMass(s.film.width, m, k) : num(s.coreWt);
       const total = w.filmMass + w.coverMass + coreWt;
-      const fillH = w.height + num(s.htAbove);
-      const rs = E.resin({ canId: s.canId, fillHeight: fillH, elementVol: w.envelopeVol, density: s.density, ratio: s.ratio }, m, k);
-      const qty = Math.max(1, Math.floor(num(s.qty) || 1));
-      const fit = E.canFit(w.diaCov, s.canId, s.clearance);
-      const notes = w.warnings.map(t => ({ c: 'warn', t }));
-      if (rs.rawVoid < 0) notes.unshift({ c: 'bad', t: 'The element (' + fmt(w.envelopeVol, 2) + ' cm³) is bigger than the can up to the resin level (' + fmt(rs.canVol, 2) + ' cm³). Resin is shown as zero.' });
-      else if (num(s.canId) > 0 && w.diaCov > num(s.canId)) notes.unshift({ c: 'bad', t: 'The element is Ø' + fmt(w.diaCov, 2) + ' mm, wider than the Ø' + fmt(num(s.canId), 2) + ' mm can bore. It will not go in.' });
+      const p = potting(s, m, k, { dia: w.diaCov, h: w.height, core: num(s.coreOd), vol: w.envelopeVol }, s.canId);
       LAST.element = { dias: [w.diaCov], core: num(s.coreOd), h: w.height, at: Date.now() }; save('last', LAST);
       return {
-        ok: true, notes,
+        ok: true, notes: w.warnings.map(t => ({ c: 'warn', t })),
+        checks: modeCheck(m).concat(p.checks, filmChecks(w, s.film, num(s.volts), m, k, true)),
         key: [
-          { l: 'Film length, both films', v: w.lengthTotal, u: 'm', sub: fmt(w.lengthPerFilm, 2) + ' m of each film' },
-          { l: 'Element diameter', v: w.diaCov, u: 'mm', sub: 'over ' + fmt(num(s.coverTurns), 0) + ' cover turns' },
-          { l: 'Element weight', v: total, u: 'g', sub: 'film, cover and core' }
+          { l: 'Film length (2 films)', v: w.lengthTotal, u: 'm', sub: fmt(w.lengthPerFilm, 2) + ' m each film' },
+          { l: 'Ele. OD', v: w.diaCov, u: 'mm', sub: 'ele. height ' + fmt(p.elH, 2) + ' mm' },
+          { l: 'Resin mix wt.', v: p.rs.total, u: 'g', sub: 'ele. wt. ' + fmt(total, 2) + ' g' }
         ],
-        groups: [
-          windRows(w, s, m, coreWt),
-          { h: 'Can and resin', rows: [
-            { l: 'Can volume to resin level', v: rs.canVol, u: 'cm³', n: 'up to ' + fmt(fillH, 1) + ' mm' },
-            { l: 'Space left for resin', v: rs.void, u: 'cm³' },
-            { l: 'Resin', v: rs.partA, u: 'g' }, { l: 'Hardener', v: rs.hardener, u: 'g' },
-            { l: 'Mixed, per element', v: rs.total, u: 'g' },
-            { l: 'Mixed, for ' + qty + (qty === 1 ? ' element' : ' elements'), v: rs.total * qty, u: 'g', d: 0 },
-            fitRow(fit, s.clearance)
-          ] }
-        ],
-        scene: { type: 'winding', core: num(s.coreOd), stages: [{ r0: num(s.coreOd) / 2, r1: w.dia / 2 }], cover: w.coverThk, h: w.height, zinc: 0.5, film: s.film,
-          can: num(s.canId) > 0 ? { r: num(s.canId) / 2, h: Math.max(fillH, w.height) + 4, fill: rs.rawVoid >= 0 ? fillH : 0 } : null },
+        groups: [windRows(w, s, m, coreWt, total), { h: 'Can and potting', rows: p.rows }],
+        scene: windScene(s, m, [{ r0: num(s.coreOd) / 2, r1: w.dia / 2 }], w.coverThk, w.height, p, {
+          winding: [['Winding', 'Fin. ' + fmt(w.finMfd, 2) + ' µF, ' + fmt(w.turns, 0) + ' turns']], cover: ['Cover film', fmt(num(s.coverTurns), 0) + ' turns'] }),
         summary: fmt(num(s.mfd), 2) + ' µF on a ' + fmt(num(s.coreOd), 1) + ' mm core, ' + filmLine(s.film) + '.',
         save: fmt(num(s.mfd), 2) + ' µF element, ' + filmShort(s.film)
       };
@@ -1862,15 +2175,16 @@ const MODS = {
 
   kvar: {
     nav: 'kvar', title: 'kVAr', lead: 'From the rating to the capacitance, and the winding for each phase.',
-    defaults: { kvar: 1, volts: 415, freq: 50, phase: 3, conn: 'delta', vout: 440, freq2: 50, mfdIn: '', elemMfd: '', tol: 0, film: { preset: '', kind: 'series', thick: 6, width: 37.5, widthB: 35.5, margin: 2.5, cfm: 5, offset: 1 }, coreOd: 9, coreWt: 1, coverTurns: 10, canDia: 54, clearance: 9 },
+    defaults: Object.assign({ kvar: 1, volts: 415, freq: 50, phase: 3, conn: 'delta', vout: 440, freq2: 50, mfdIn: '', elemMfd: '', tol: 0, film: { preset: '', kind: 'series', thick: 6, width: 37.5, widthB: 35.5, margin: 2.5, cfm: 5, offset: 1 }, coreOd: 9, coreWt: 1, coverTurns: 10, canDia: 54 }, POT_DEF, { clearance: 9 }),
     groups: [
-      { h: 'Rating', f: [F.n('kvar', 'Output', 'kVAr'), F.n('volts', 'Voltage', 'V'), F.n('freq', 'Frequency', 'Hz'),
-        F.seg('phase', 'Supply', [{ v: 3, l: '3-phase' }, { v: 1, l: '1-phase' }]),
-        F.seg('conn', 'Elements connected in', [{ v: 'delta', l: 'Delta' }, { v: 'star', l: 'Star' }], { wide: true, show: (s, m) => m === 'real' && num(s.phase) === 3 })] },
-      { h: 'Same capacitor at another voltage', f: [F.n('vout', 'Voltage', 'V'), F.n('freq2', 'Frequency', 'Hz'), F.n('mfdIn', 'Nameplate', 'µF', { auto: true, wide: true, hint: 'Blank: the capacitance worked out above' })] },
-      { h: 'Element winding', f: [F.n('elemMfd', 'Element capacitance', 'µF', { auto: true, hint: 'Blank: one phase' }), F.n('tol', 'Plus tolerance', '%')] },
+      { h: 'Rating', cols: 3, f: [F.n('kvar', 'Rated kVAr', 'kVAr'), F.n('volts', 'Rated volt', 'V'), F.n('freq', 'Frequency', 'Hz'),
+        F.seg('phase', 'Phase', [{ v: 3, l: '3-phase' }, { v: 1, l: '1-phase' }], { span: 2 }),
+        F.seg('conn', 'Connection', [{ v: 'delta', l: 'Delta' }, { v: 'star', l: 'Star' }], { show: (s, m) => m === 'real' && num(s.phase) === 3, span: 2 }),
+        F.n('elemMfd', 'Ele. MFD', 'µF', { auto: true, tip: 'Blank: MFD per phase' }), F.n('tol', 'Tolerance +', '%')] },
+      { h: 'Same capacitor at another voltage', cols: 3, fold: true, f: [F.n('vout', 'Volt', 'V'), F.n('freq2', 'Frequency', 'Hz'), F.n('mfdIn', 'Nameplate MFD', 'µF', { auto: true, tip: 'Blank: the nameplate MFD worked out above' })] },
       { h: 'Film', film: true, rule: 'kvar' },
-      { h: 'Core, cover and can', f: [F.n('coreOd', 'Core OD', 'mm'), F.n('coreWt', 'Core weight', 'g'), F.n('coverTurns', 'Cover turns', 'turns'), F.n('canDia', 'Can bore', 'mm'), F.n('clearance', 'Clearance', 'mm')] }
+      { h: 'Core and cover', cols: 3, f: [F.n('coreOd', 'Core OD', 'mm'), F.n('coverTurns', 'Cover turns', 'turns'), F.n('coreWt', 'Core wt.', 'g')] },
+      potGroup('canDia')
     ],
     compute(s, m, k) {
       const ph = num(s.phase) === 1 ? 1 : 3;
@@ -1880,28 +2194,28 @@ const MODS = {
       const qOut = E.mfdToKvar(cIn, s.freq2, s.vout, ph, s.conn, m);
       const eMfd = blank(s.elemMfd) ? kv.mfdEach : num(s.elemMfd);
       const w = E.winding({ mfd: eMfd, tol: s.tol, coreOd: s.coreOd, coverTurns: s.coverTurns, film: s.film, rule: 'kvar' }, m, k);
+      const star = m === 'real' && ph === 3 && kv.conn === 'star';
       const rating = { h: 'Rating', rows: [
-        { l: ph === 3 ? 'Capacitance per phase' : 'Capacitance', v: kv.mfdEach, u: 'µF', n: ph === 3 ? (m === 'real' && kv.conn === 'star' ? 'star: each element sees U/√3' : 'delta: each element sees the line voltage') : '' },
-        ph === 3 ? { l: 'Nameplate, between two terminals', v: kv.mfdTotal, u: 'µF', n: m === 'real' && kv.conn === 'star' ? 'C per phase ÷ 2' : '1.5 × C per phase' } : null,
-        { l: 'Line current', v: kv.current, u: 'A' },
-        m === 'real' && ph === 3 ? { l: 'Current in each element', v: kv.elementCurrent, u: 'A' } : null,
-        { l: 'Output at ' + fmt(num(s.vout), 0) + ' V, ' + fmt(num(s.freq2), 0) + ' Hz', v: qOut, u: 'kVAr', d: 3, n: 'from ' + fmt(cIn, 2) + ' µF nameplate' }
+        { l: ph === 3 ? 'MFD per phase' : 'MFD', v: kv.mfdEach, u: 'µF', n: ph === 3 ? (star ? 'star: each element sees U/√3' : 'delta: each element sees the line voltage') : '' },
+        ph === 3 ? { l: 'Nameplate MFD', v: kv.mfdTotal, u: 'µF', n: star ? 'C per phase ÷ 2' : '1.5 × C per phase' } : null,
+        { l: 'Line current', v: kv.current, u: 'A', n: m === 'real' && ph === 3 ? fmt(kv.elementCurrent, 2) + ' A in each element' : '' },
+        { l: 'kVAr at ' + fmt(num(s.vout), 0) + ' V, ' + fmt(num(s.freq2), 0) + ' Hz', v: qOut, u: 'kVAr', d: 3, n: 'from nameplate ' + fmt(cIn, 2) + ' µF' }
       ].filter(Boolean) };
-      if (!w.ok) return { ok: true, notes: w.errors.map(t => ({ c: 'bad', t })), key: [{ l: ph === 3 ? 'Capacitance per phase' : 'Capacitance', v: kv.mfdEach, u: 'µF' }], groups: [rating], scene: null, summary: fmt(num(s.kvar), 2) + ' kVAr at ' + fmt(num(s.volts), 0) + ' V.' };
+      if (!w.ok) return { ok: true, notes: w.errors.map(t => ({ c: 'bad', t })), checks: [], key: [{ l: ph === 3 ? 'MFD per phase' : 'MFD', v: kv.mfdEach, u: 'µF' }], groups: [rating], scene: null, summary: fmt(num(s.kvar), 2) + ' kVAr at ' + fmt(num(s.volts), 0) + ' V.' };
       const coreWt = num(s.coreWt), total = w.filmMass + w.coverMass + coreWt;
-      const fit = E.canFit(w.diaCov, s.canDia, s.clearance);
-      const notes = w.warnings.map(t => ({ c: 'warn', t }));
-      if (fit && !fit.fits) notes.unshift({ c: 'bad', t: 'With ' + fmt(num(s.clearance), 1) + ' mm clearance the element needs a bore of Ø' + fmt(w.diaCov + num(s.clearance), 1) + ' mm.' });
+      const p = potting(s, m, k, { dia: w.diaCov, h: w.height, core: num(s.coreOd), vol: w.envelopeVol }, s.canDia);
+      const uEl = ph === 1 ? num(s.volts) : star ? num(s.volts) / Math.sqrt(3) : num(s.volts);
       return {
-        ok: true, notes,
+        ok: true, notes: w.warnings.map(t => ({ c: 'warn', t })),
+        checks: modeCheck(m).concat(p.checks, filmChecks(w, s.film, uEl, m, k)),
         key: [
-          { l: ph === 3 ? 'Capacitance per phase' : 'Capacitance', v: kv.mfdEach, u: 'µF', sub: ph === 3 ? fmt(kv.mfdTotal, 2) + ' µF on the nameplate' : '' },
-          { l: 'Element diameter', v: w.diaCov, u: 'mm', sub: fmt(eMfd, 2) + ' µF element' },
-          { l: 'Film length, both films', v: w.lengthTotal, u: 'm', sub: fmt(total, 1) + ' g element' }
+          { l: ph === 3 ? 'MFD per phase' : 'MFD', v: kv.mfdEach, u: 'µF', sub: ph === 3 ? 'nameplate ' + fmt(kv.mfdTotal, 2) + ' µF' : '' },
+          { l: 'Ele. OD', v: w.diaCov, u: 'mm', sub: 'ele. height ' + fmt(p.elH, 2) + ' mm' },
+          { l: 'Film length (2 films)', v: w.lengthTotal, u: 'm', sub: 'ele. wt. ' + fmt(total, 1) + ' g' }
         ],
-        groups: [rating, windRows(w, s, m, coreWt), { h: 'Can', rows: [fitRow(fit, s.clearance)] }],
-        scene: { type: 'winding', core: num(s.coreOd), stages: [{ r0: num(s.coreOd) / 2, r1: w.dia / 2 }], cover: w.coverThk, h: w.height, zinc: 0.5, film: s.film,
-          can: num(s.canDia) > 0 ? { r: num(s.canDia) / 2, h: w.height + 10, fill: 0 } : null },
+        groups: [rating, windRows(w, s, m, coreWt, total), { h: 'Can and potting', rows: p.rows }],
+        scene: windScene(s, m, [{ r0: num(s.coreOd) / 2, r1: w.dia / 2 }], w.coverThk, w.height, p, {
+          winding: [['Winding', fmt(eMfd, 2) + ' µF' + (w.kind === 'series' ? ', series film' : '') + ', ' + fmt(w.turns, 0) + ' turns']], cover: ['Cover film', fmt(num(s.coverTurns), 0) + ' turns'] }),
         summary: fmt(num(s.kvar), 2) + ' kVAr at ' + fmt(num(s.volts), 0) + ' V ' + fmt(num(s.freq), 0) + ' Hz, ' + (ph === 3 ? '3-phase, ' : '1-phase, ') + filmLine(s.film) + '.',
         save: fmt(num(s.kvar), 2) + ' kVAr ' + fmt(num(s.volts), 0) + ' V, ' + filmShort(s.film)
       };
@@ -1909,45 +2223,65 @@ const MODS = {
   },
 
   dcw: concentricModule('dcw', 'Two windings, one over the other, each with its own capacitance.',
-    { mfd1: 5, mfd2: 55, tol: 0, film: { preset: '', kind: 'pair', thick: 4.9, width: 75, widthB: '', margin: 2, cfm: 5, offset: 1 }, coreOd: 9, coreWt: 1, coverTurns: 10, wrap1: 0.5, wrap2: 0.5 }),
+    Object.assign({ mfd1: 5, mfd2: 55, tol: 0, volts: '', film: { preset: '', kind: 'pair', thick: 4.9, width: 75, widthB: '', margin: 2, cfm: 5, offset: 1 }, coreOd: 9, coreWt: 1, coverTurns: 10, wrap1: 0.5, wrap2: 0.5, canId: 50 }, POT_DEF)),
   tcw: concentricModule('tcw', 'Three windings, one over the other, each with its own capacitance.',
-    { mfd1: 2.5, mfd2: 5, mfd3: 7.5, tol: 0, film: { preset: '', kind: 'pair', thick: 5.9, width: 37.5, widthB: '', margin: 2.5, cfm: 5, offset: 1 }, coreOd: 9, coreWt: 1, coverTurns: 10, wrap1: 0.5, wrap2: 0.5, wrap3: 0.5 }),
+    Object.assign({ mfd1: 2.5, mfd2: 5, mfd3: 7.5, tol: 0, volts: '', film: { preset: '', kind: 'pair', thick: 5.9, width: 37.5, widthB: '', margin: 2.5, cfm: 5, offset: 1 }, coreOd: 9, coreWt: 1, coverTurns: 10, wrap1: 0.5, wrap2: 0.5, wrap3: 0.5, canId: 45 }, POT_DEF)),
   tcwk: concentricModule('tcwk', 'Three equal windings, one per phase, sized from the kVAr rating.',
-    { kvar: 1, volts: 415, freq: 50, conn: 'delta', vout: 440, freq2: 50, elemMfd: '', tol: 0, film: { preset: '', kind: 'pair', thick: 7.8, width: 75, widthB: '', margin: 2, cfm: 5, offset: 1 }, coreOd: 9, coreWt: 1, coverTurns: 10, wrap1: 0.8, wrap2: 0.8, wrap3: 1.5 }),
+    Object.assign({ kvar: 1, volts: 415, freq: 50, conn: 'delta', vout: 440, freq2: 50, elemMfd: '', tol: 0, film: { preset: '', kind: 'pair', thick: 7.8, width: 75, widthB: '', margin: 2, cfm: 5, offset: 1 }, coreOd: 9, coreWt: 1, coverTurns: 10, wrap1: 0.8, wrap2: 0.8, wrap3: 1.5, canId: 50 }, POT_DEF)),
 
   flat: {
-    nav: 'flat', title: 'Flat element', lead: 'A round winding pressed flat, and the box it packs into.',
-    defaults: { mfd: 8, tol: 0, film: { preset: '', kind: 'pair', thick: 5.9, width: 37.5, widthB: '', margin: 1.5, cfm: 5, offset: 1 }, coreOd: 9, coreWt: 1, coverTurns: 10, bl: 8, bw: 4, bh: 4, canDia: 30, clearance: 6 },
+    nav: 'flat', title: 'Flat element', lead: 'A round winding pressed flat, potted in its box.',
+    defaults: { mfd: 8, tol: 0, volts: '', film: { preset: '', kind: 'pair', thick: 5.9, width: 37.5, widthB: '', margin: 1.5, cfm: 5, offset: 1 }, coreOd: 9, coreWt: 1, coverTurns: 10, bl: 8, bw: 4, bh: 4, gap: 2, zinc: 0.5, density: 1.41, ratio: 20, qty: 1 },
     groups: [
-      { h: 'Capacitance', f: [F.n('mfd', 'Capacitance', 'µF'), F.n('tol', 'Plus tolerance', '%')] },
+      { h: 'Capacitance', cols: 3, f: [F.n('mfd', 'Rated MFD', 'µF'), F.n('tol', 'Tolerance +', '%'), F.n('volts', 'Working volt', 'V', { auto: true, tip: 'AC working voltage, for the film stress check' })] },
       { h: 'Film', film: true },
-      { h: 'Core and cover', f: [F.n('coreOd', 'Core OD', 'mm'), F.n('coreWt', 'Core weight', 'g'), F.n('coverTurns', 'Cover turns', 'turns')] },
-      { h: 'Box allowance', f: [F.n('bl', 'On the length', 'mm'), F.n('bw', 'On the thickness', 'mm'), F.n('bh', 'On the width', 'mm')] },
-      { h: 'Before pressing', f: [F.n('canDia', 'Round can bore', 'mm'), F.n('clearance', 'Clearance', 'mm')] }
+      { h: 'Core and cover', cols: 3, f: [F.n('coreOd', 'Core OD', 'mm'), F.n('coverTurns', 'Cover turns', 'turns'), F.n('coreWt', 'Core wt.', 'g')] },
+      { h: 'Box and potting', cols: 3, f: [F.n('bl', 'L allowance', 'mm', { tip: 'Box ID length = element length + this' }), F.n('bw', 'T allowance', 'mm', { tip: 'Box ID thickness = pressed thickness + this' }), F.n('bh', 'W allowance', 'mm', { tip: 'Box ID width = pressed width + this' }),
+        F.n('gap', 'Bottom gap', 'mm', { tip: 'Gap under the element, part of the L allowance' }), F.n('zinc', 'Spray thk.', 'mm', { show: realOnly, tip: 'Zinc spray (schoopage) on each end' }), F.n('density', 'Resin density', 'g/cm³'),
+        F.n('ratio', 'Mix ratio', 'per 100', { tip: 'Hardener parts per 100 parts resin' }), F.n('qty', 'Batch qty', 'pcs')] }
     ],
     compute(s, m, k) {
       const w = E.winding({ mfd: s.mfd, tol: s.tol, coreOd: s.coreOd, coverTurns: s.coverTurns, film: s.film }, m, k);
       if (!w.ok) return { ok: false, errors: w.errors };
-      const f = E.flat(w.diaCov, s.coreOd, w.height, { l: s.bl, w: s.bw, h: s.bh }, m);
+      const zt = m === 'real' ? Math.max(0, num(s.zinc)) : 0;
+      const f = E.flat(w.diaCov, s.coreOd, w.height + 2 * zt, { l: s.bl, w: s.bw, h: s.bh }, m);
       const coreWt = num(s.coreWt), total = w.filmMass + w.coverMass + coreWt;
-      const fit = E.canFit(w.diaCov, s.canDia, s.clearance);
-      const notes = w.warnings.map(t => ({ c: 'warn', t }));
-      if (f.thick <= 0) notes.unshift({ c: 'bad', t: 'The core is as big as the winding. Check the core OD.' });
+      const gap = Math.max(0, num(s.gap));
+      const pi = m === 'workbook' ? 3.14 : Math.PI;
+      const r = f.thick / 2, elVol = (pi * r * r + Math.max(0, f.wide - f.thick) * f.thick) * f.length / 1000;
+      const boxVol = f.box.l * f.box.w * f.box.h / 1000, space = boxVol - elVol;
+      const dens = num(s.density), ratio = num(s.ratio), qty = Math.max(1, Math.floor(num(s.qty) || 1));
+      const mixed = Math.max(0, space) * dens * (m === 'workbook' ? (1 + ratio / 100) : 1 + num(k.resinLoss) / 100);
+      const resin = m === 'workbook' ? Math.max(0, space) * dens : mixed * 100 / (100 + ratio);
+      const checks = modeCheck(m);
+      if (f.thick <= 0) checks.push(chk('bad', 'Nothing to press', 'The core is as big as the winding.'));
+      if (num(s.bl) < gap + 2) checks.push(chk('warn', 'L allowance ' + fmt(num(s.bl), 1) + ' mm', 'Leaves under 2 mm over the element after the ' + fmt(gap, 1) + ' mm bottom gap.'));
+      else checks.push(chk('ok', 'Bottom gap ' + fmt(gap, 1) + ' mm', fmt(num(s.bl) - gap, 1) + ' mm of resin above the element.'));
+      if (num(s.bw) < 2 || num(s.bh) < 2) checks.push(chk('warn', 'Tight box', 'Under 1 mm of resin on a side.'));
+      if (space <= 0) checks.push(chk('bad', 'No void for resin', 'The element fills the box.'));
       LAST.flat = { dias: [w.diaCov], core: num(s.coreOd), h: w.height, at: Date.now() }; save('last', LAST);
       return {
-        ok: true, notes,
+        ok: true, notes: w.warnings.map(t => ({ c: 'warn', t })),
+        checks: checks.concat(filmChecks(w, s.film, num(s.volts), m, k, true)),
         key: [
-          { l: 'Pressed thickness', v: f.thick, u: 'mm', sub: 'Ø' + fmt(w.diaCov, 2) + ' less the core' },
-          { l: 'Pressed width', v: f.wide, u: 'mm', sub: 'thickness + π × core radius' },
-          { l: 'Box inside', v: null, txt: fmt(f.box.l, 1) + ' × ' + fmt(f.box.w, 1) + ' × ' + fmt(f.box.h, 1), u: 'mm', sub: 'length × thickness × width' }
+          { l: 'Pressed T × W', v: null, txt: fmt(f.thick, 1) + ' × ' + fmt(f.wide, 1), u: 'mm', sub: 'ele. length ' + fmt(f.length, 1) + ' mm' },
+          { l: 'Box ID, L × T × W', v: null, txt: fmt(f.box.l, 1) + ' × ' + fmt(f.box.w, 1) + ' × ' + fmt(f.box.h, 1), u: 'mm', sub: 'inside size' },
+          { l: 'Resin mix wt.', v: mixed, u: 'g', sub: 'ele. wt. ' + fmt(total, 2) + ' g' }
         ],
         groups: [
-          windRows(w, s, m, coreWt),
-          { h: 'Pressed element', rows: [{ l: 'Length', v: f.length, u: 'mm' }, { l: 'Thickness', v: f.thick, u: 'mm' }, { l: 'Width', v: f.wide, u: 'mm' }] },
-          { h: 'Box, inside', rows: [{ l: 'Length', v: f.box.l, u: 'mm' }, { l: 'Thickness', v: f.box.w, u: 'mm' }, { l: 'Width', v: f.box.h, u: 'mm' }] },
-          { h: 'Before pressing', rows: [fitRow(fit, s.clearance)] }
+          windRows(w, s, m, coreWt, total),
+          { h: 'Pressed element and box potting', rows: [
+            { l: 'Pressed thk. (T)', v: f.thick, u: 'mm', n: 'ele. OD Ø' + fmt(w.diaCov, 2) + ' less core OD' }, { l: 'Pressed width (W)', v: f.wide, u: 'mm', n: 'T + π × core OD ÷ 2' },
+            { l: 'Ele. length' + (zt ? ' with spray' : ''), v: f.length, u: 'mm' },
+            { l: 'Box ID, L × T × W', v: null, txt: fmt(f.box.l, 1) + ' × ' + fmt(f.box.w, 1) + ' × ' + fmt(f.box.h, 1), u: 'mm' },
+            { l: 'Void volume', v: Math.max(0, space), u: 'cm³', n: 'box ' + fmt(boxVol, 2) + ' less element ' + fmt(elVol, 2) },
+            { l: 'Resin + hardener wt.', v: null, txt: fmt(resin, 2) + ' + ' + fmt(mixed - resin, 2), u: 'g' },
+            { l: 'Mix wt. per ele.', v: mixed, u: 'g' },
+            qty > 1 ? { l: 'Mix wt. for ' + qty + ' ele.', v: mixed * qty, u: 'g', d: 0 } : null
+          ].filter(Boolean) }
         ],
-        scene: { type: 'flat', D: w.diaCov, core: num(s.coreOd), h: f.length, thick: Math.max(0.5, f.thick), wide: Math.max(f.wide, f.thick), box: f.box },
+        scene: { type: 'flat', D: w.diaCov, core: num(s.coreOd), h: f.length, thick: Math.max(0.5, f.thick), wide: Math.max(f.wide, f.thick), box: f.box, gap, zinc: zt,
+          notes: { box: ['Box ID', fmt(f.box.l, 1) + ' × ' + fmt(f.box.w, 1) + ' × ' + fmt(f.box.h, 1)], resin: ['Resin', 'mix wt. ' + fmt(mixed, 2) + ' g'], el: ['Pressed element', fmt(num(s.mfd), 2) + ' µF, T ' + fmt(f.thick, 1) + ' × W ' + fmt(f.wide, 1)], gap: ['Bottom gap', fmt(gap, 1) + ' mm'] } },
         summary: fmt(num(s.mfd), 2) + ' µF pressed flat, ' + filmLine(s.film) + '.',
         save: fmt(num(s.mfd), 2) + ' µF flat element, ' + filmShort(s.film)
       };
@@ -1958,39 +2292,41 @@ const MODS = {
     nav: 'spray', title: 'Zinc spray', lead: 'Zinc for both sprayed ends of a single or concentric element.',
     defaults: { count: 1, d1: 44.89, d2: 0, d3: 0, t: 0.5, coreOd: 9, height: 103 },
     groups: [
-      { h: 'Element', from: true, f: [F.seg('count', 'Windings', [{ v: 1, l: 'One' }, { v: 2, l: 'Two' }, { v: 3, l: 'Three' }], { wide: true }),
-        F.n('d1', 'Diameter, inner winding', 'mm', { label2: 'Element diameter' }),
-        F.n('d2', 'Diameter, second winding', 'mm', { show: (s) => num(s.count) >= 2 }),
-        F.n('d3', 'Diameter, third winding', 'mm', { show: (s) => num(s.count) >= 3 }),
-        F.n('coreOd', 'Core OD', 'mm', { show: realOnly, hint: 'Not sprayed' }), F.n('height', 'Element height', 'mm', { hint: 'For the picture only' })] },
-      { h: 'Spray', f: [F.n('t', 'Zinc thickness, each end', 'mm')] }
+      { h: 'Element', from: true, cols: 3, f: [F.seg('count', 'No. of windings', [{ v: 1, l: 'One' }, { v: 2, l: 'Two' }, { v: 3, l: 'Three' }], { span: 3 }),
+        F.n('d1', 'Ele. OD 1', 'mm', { label2: 'Ele. OD', tip: 'Inner winding OD' }),
+        F.n('d2', 'Ele. OD 2', 'mm', { show: (s) => num(s.count) >= 2 }),
+        F.n('d3', 'Ele. OD 3', 'mm', { show: (s) => num(s.count) >= 3 }),
+        F.n('coreOd', 'Core OD', 'mm', { show: realOnly, tip: 'Not sprayed' }), F.n('height', 'Ele. height', 'mm', { tip: 'For the 3D view only' }), F.n('t', 'Spray thk.', 'mm', { tip: 'Zinc spray (schoopage) on each end' })] }
     ],
     compute(s, m, k) {
       const n = Math.min(3, Math.max(1, num(s.count) || 1));
       const dias = [s.d1, s.d2, s.d3].slice(0, n).map(num);
       const z = E.zinc(dias, s.t, s.coreOd, m, k);
-      const notes = [];
-      for (let i = 1; i < n; i++) if (dias[i] > 0 && dias[i] <= dias[i - 1]) { notes.push({ c: 'warn', t: 'Winding ' + (i + 1) + ' (Ø' + dias[i] + ') is not bigger than winding ' + i + ' (Ø' + dias[i - 1] + '). Enter them from the inside out.' }); break; }
-      if (dias.some(d => !(d > 0))) notes.push({ c: 'warn', t: 'A diameter is blank or zero, so that winding gets no zinc.' });
-      if (m === 'real' && dias[0] > 0 && dias[0] <= num(s.coreOd)) notes.push({ c: 'warn', t: 'The first diameter is not bigger than the core.' });
-      const names = n === 1 ? ['Element'] : ['Inner winding', 'Second winding', 'Third winding'];
+      const checks = modeCheck(m);
+      for (let i = 1; i < n; i++) if (dias[i] > 0 && dias[i] <= dias[i - 1]) { checks.push(chk('bad', 'Diameters out of order', 'Winding ' + (i + 1) + ' (Ø' + dias[i] + ') is not bigger than winding ' + i + '. Enter them from the inside out.')); break; }
+      if (dias.some(d => !(d > 0))) checks.push(chk('warn', 'A diameter is blank', 'That winding gets no zinc.'));
+      if (m === 'real' && dias[0] > 0 && dias[0] <= num(s.coreOd)) checks.push(chk('bad', 'Smaller than the core', 'The first diameter must be bigger than the core.'));
+      const t = num(s.t);
+      checks.push(t < 0.3 || t > 0.8 ? chk('warn', 'Spray thk. ' + fmt(t, 2) + ' mm', 'Zinc spray is usually 0.3 to 0.8 mm.') : chk('ok', 'Spray thk. ' + fmt(t, 2) + ' mm', 'In the usual 0.3 to 0.8 mm.'));
+      const names = n === 1 ? ['Element'] : ['Ele. 1 (inner)', 'Ele. 2', 'Ele. 3'];
       const rows = dias.map((d, i) => ({ l: names[i] + ', Ø' + fmt(d, 2), v: m === 'real' ? z.deposited[i] : z.per[i], u: 'g', d: 3, n: m === 'real' ? fmt(z.per[i], 3) + ' g of wire' : '' }));
       const stages = []; let r0 = num(s.coreOd) / 2;
       dias.forEach((d) => { if (d / 2 > r0) { stages.push({ r0, r1: d / 2 }); r0 = d / 2; } });
       return {
-        ok: true, notes,
+        ok: true, notes: [], checks,
         key: m === 'real' ? [
-          { l: 'Zinc on the element', v: z.deposited.reduce((a, b) => a + b, 0), u: 'g', d: 3, sub: 'both ends, at ' + fmt(k.zincDensity, 2) + ' g/cm³' },
-          { l: 'Zinc wire to load', v: z.consumed, u: 'g', d: 3, sub: 'at ' + fmt(z.efficiency, 0) + ' % of the wire landing' },
+          { l: 'Zn spray wt. on ele.', v: z.deposited.reduce((a, b) => a + b, 0), u: 'g', d: 3, sub: 'both ends, ' + fmt(k.zincDensity, 2) + ' g/cm³' },
+          { l: 'Zn wire consumption', v: z.consumed, u: 'g', d: 3, sub: fmt(z.efficiency, 0) + ' % deposit efficiency' },
           { l: 'Faces sprayed', v: 2, u: '', d: 0, sub: n > 1 ? 'all ' + n + ' rings, both ends' : 'top and bottom' }
         ] : [
-          { l: 'Zinc, all ends', v: z.total, u: 'g', d: 3, sub: 'Ø² × t × 11.21 ÷ 1000 per winding' },
+          { l: 'Zn spray wt., all ends', v: z.total, u: 'g', d: 3, sub: 'Ø² × t × 11.21 ÷ 1000 each' },
           { l: 'Windings', v: n, u: '', d: 0 },
           { l: 'Faces sprayed', v: n * 2, u: '', d: 0 }
         ],
         groups: [{ h: m === 'real' ? 'Zinc on each ring' : 'Zinc for each winding', rows }],
-        scene: stages.length ? { type: 'winding', core: num(s.coreOd), stages, cover: 0, h: Math.max(5, num(s.height)), zinc: num(s.t), emphZinc: true } : null,
-        summary: 'Zinc ' + fmt(num(s.t), 2) + ' mm thick on ' + (n === 1 ? 'a Ø' + fmt(dias[0], 2) + ' mm element' : n + ' concentric windings') + '.',
+        scene: stages.length ? { type: 'winding', core: num(s.coreOd), stages, cover: 0, h: Math.max(5, num(s.height)), zinc: t, gap: 0, emphZinc: true,
+          notes: { winding: stages.map((st, i) => [n > 1 ? names[i] : 'Element', 'OD Ø' + fmt(2 * st.r1, 2)]), zinc: ['Zn spray (schoopage)', fmt(t, 2) + ' mm each end'] } } : null,
+        summary: 'Zinc ' + fmt(t, 2) + ' mm thick on ' + (n === 1 ? 'a Ø' + fmt(dias[0], 2) + ' mm element' : n + ' concentric windings') + '.',
         save: 'Zinc for Ø' + dias.map(d => fmt(d, 1)).join(' / ') + ' mm'
       };
     }
@@ -2000,17 +2336,17 @@ const MODS = {
     nav: 'discharge', title: 'Discharge resistor', lead: 'The resistor that brings the capacitor down to a safe voltage in time.',
     defaults: { src: 'kvar', kvar: 1, volts: 415, freq: 50, mfdIn: 6.16, mfdTotal: 9.24, std: '', conn: '', ur: 50, time: 60, wtime: 45, factor: 2 },
     groups: [
-      { h: 'Capacitor', f: [F.seg('src', 'Start from', [{ v: 'kvar', l: 'kVAr rating' }, { v: 'mfd', l: 'Capacitance' }], { wide: true }),
-        F.n('kvar', 'Output', 'kVAr', { show: (s) => s.src === 'kvar' }), F.n('freq', 'Frequency', 'Hz', { show: (s) => s.src === 'kvar' }),
-        F.n('mfdIn', 'Capacitance per phase', 'µF', { show: (s, m) => s.src === 'mfd' && m === 'real', hint: 'Delta-connected capacitor' }),
-        F.n('mfdTotal', 'Nameplate capacitance', 'µF', { show: (s, m) => s.src === 'mfd' && m === 'workbook' }),
-        F.n('volts', 'Rated voltage', 'V')] },
-      { h: 'Rule', f: [
-        F.seg('std', 'Discharge to', [{ v: 'iec', l: '75 V in 3 min' }, { v: 'ul', l: '50 V in 1 min' }, { v: 'custom', l: 'Other' }], { wide: true, show: realOnly, hint: 'IEC 60831-1 and IS 13340-1, or UL 810' }),
-        F.n('ur', 'Safe voltage', 'V', { show: (s, m) => m === 'real' && stdOf(s) === 'custom' }), F.n('time', 'Within', 's', { show: (s, m) => m === 'real' && stdOf(s) === 'custom' }),
+      { h: 'Capacitor', cols: 3, f: [F.seg('src', 'Input', [{ v: 'kvar', l: 'kVAr rating' }, { v: 'mfd', l: 'MFD' }], { span: 3 }),
+        F.n('kvar', 'Rated kVAr', 'kVAr', { show: (s) => s.src === 'kvar' }), F.n('freq', 'Frequency', 'Hz', { show: (s) => s.src === 'kvar' }),
+        F.n('mfdIn', 'MFD / phase', 'µF', { show: (s, m) => s.src === 'mfd' && m === 'real', tip: 'Delta-connected capacitor' }),
+        F.n('mfdTotal', 'Nameplate MFD', 'µF', { show: (s, m) => s.src === 'mfd' && m === 'workbook' }),
+        F.n('volts', 'Rated volt', 'V')] },
+      { h: 'Standard', cols: 3, f: [
+        F.seg('std', 'Discharge rule', [{ v: 'iec', l: '75 V, 3 min' }, { v: 'ul', l: '50 V, 1 min' }, { v: 'custom', l: 'Other' }], { span: 3, show: realOnly, tip: 'IEC 60831-1 and IS 13340-1, or UL 810' }),
+        F.n('ur', 'Residual volt', 'V', { show: (s, m) => m === 'real' && stdOf(s) === 'custom' }), F.n('time', 'Discharge time', 's', { show: (s, m) => m === 'real' && stdOf(s) === 'custom' }),
         F.n('wtime', 'Time to 50 V', 's', { show: (s, m) => m === 'workbook' }),
-        F.seg('conn', 'Resistors connected in', [{ v: 'delta', l: 'Delta' }, { v: 'star', l: 'Star' }], { wide: true, show: realOnly }),
-        F.n('factor', 'Wattage safety factor', '×')] }
+        F.seg('conn', 'Resistor conn.', [{ v: 'delta', l: 'Delta' }, { v: 'star', l: 'Star' }], { span: 2, show: realOnly }),
+        F.n('factor', 'Watt factor', '×', { tip: 'Wattage safety factor' })] }
     ],
     compute(s, m, k) {
       const volts = num(s.volts);
@@ -2018,14 +2354,14 @@ const MODS = {
         const mfdTotal = s.src === 'kvar' ? E.kvarToMfd(s.kvar, volts, s.freq, 3, 'delta', 'workbook').mfdTotal : num(s.mfdTotal);
         const d = E.discharge({ mfdTotal, volts, time: s.wtime, factor: s.factor }, 'workbook');
         if (!d.ok) return { ok: false, errors: d.errors };
-        const notes = d.band === null ? [{ c: 'bad', t: 'Needs ' + fmt(d.rating, 2) + ' W, more than the biggest stocked size (5 W). Specify it by hand.' }] : [];
+        const checks = modeCheck(m).concat(d.band === null ? [chk('bad', 'No stocked wattage', 'Needs ' + fmt(d.rating, 2) + ' W, more than 5 W.')] : [chk('ok', 'Stocked ' + d.band + ' W resistor', 'Needs ' + fmt(d.rating, 3) + ' W with the factor.')]);
         return {
-          ok: true, notes,
-          key: [{ l: 'Resistance, at most', v: d.rMaxKohm, u: 'kΩ' }, { l: 'Wattage with the factor', v: d.rating, u: 'W', d: 3 }, { l: 'Stocked size', v: d.band, u: 'W', txt: d.band === null ? 'None' : null }],
+          ok: true, notes: [], checks,
+          key: [{ l: 'Max. resistance', v: d.rMaxKohm, u: 'kΩ' }, { l: 'Watt rating × factor', v: d.rating, u: 'W', d: 3 }, { l: 'Std. wattage', v: d.band, u: 'W', txt: d.band === null ? 'None' : null }],
           groups: [{ h: 'Workbook rule', rows: [
-            { l: 'Nameplate capacitance', v: mfdTotal, u: 'µF' }, { l: 'Per element (÷ 1.5)', v: mfdTotal / 1.5, u: 'µF' },
-            { l: 'k = 2.3 × (log U − 1.55)', v: d.k, u: '', d: 4 }, { l: 'Resistance', v: d.rMaxKohm, u: 'kΩ' },
-            { l: 'Power, U² ÷ R', v: d.watt, u: 'W', d: 4 }, { l: 'With the factor ×' + fmt(num(s.factor) || 2, 1), v: d.rating, u: 'W', d: 4 }
+            { l: 'Nameplate MFD', v: mfdTotal, u: 'µF' }, { l: 'Ele. MFD (÷ 1.5)', v: mfdTotal / 1.5, u: 'µF' },
+            { l: 'k = 2.3 × (log U − 1.55)', v: d.k, u: '', d: 4 }, { l: 'Max. resistance', v: d.rMaxKohm, u: 'kΩ' },
+            { l: 'Power, U² ÷ R', v: d.watt, u: 'W', d: 4 }, { l: 'Watt rating × ' + fmt(num(s.factor) || 2, 1), v: d.rating, u: 'W', d: 4 }
           ] }],
           scene: { type: 'decay', u0: volts * Math.SQRT2, ur: 50, t: num(s.wtime), tau: d.rMaxKohm * 1e3 * mfdTotal * 1e-6, label: fmt(d.rMaxKohm, 0) + ' kΩ' },
           summary: fmt(mfdTotal, 2) + ' µF at ' + fmt(volts, 0) + ' V, down to 50 V in ' + fmt(num(s.wtime), 0) + ' s.',
@@ -2036,30 +2372,32 @@ const MODS = {
       const std = stdOf(s), conn = s.conn || k.resistorConn;
       const d = E.discharge({ mfdPhase: cPh, volts, std, conn, factor: s.factor, ur: s.ur, time: s.time }, 'real', k);
       if (!d.ok) return { ok: false, errors: d.errors };
-      const notes = [];
-      if (d.band === null) notes.push({ c: 'bad', t: 'Needs ' + fmt(d.rating, 2) + ' W, more than the biggest stocked size. Use two in series or specify one by hand.' });
-      if (d.pickKohm <= 0) notes.push({ c: 'bad', t: 'No standard resistor is small enough.' });
+      const checks = [];
+      if (d.pickKohm <= 0) checks.push(chk('bad', 'No standard value', 'No E24 resistor is small enough.'));
+      else checks.push(d.tActual <= d.t ? chk('ok', 'Discharges in ' + fmt(d.tActual, 1) + ' s', 'Down to ' + d.ur + ' V, within the ' + d.t + ' s allowed.') : chk('bad', 'Too slow', fmt(d.tActual, 1) + ' s to reach ' + d.ur + ' V.'));
+      checks.push(d.band === null ? chk('bad', 'No stocked wattage', 'Needs ' + fmt(d.rating, 2) + ' W. Use two in series or specify one by hand.') : chk('ok', 'Stocked ' + d.band + ' W resistor', 'Needs ' + fmt(d.rating, 3) + ' W with the factor at 1.1 × U.'));
+      if (d.uR * Math.SQRT2 > 500) checks.push(chk('warn', 'Check the resistor voltage rating', fmt(d.uR * Math.SQRT2 * 1.1, 0) + ' V peak across it; small resistors are often rated 250 to 350 V.'));
       return {
-        ok: true, notes,
+        ok: true, notes: [], checks,
         key: [
-          { l: 'Resistance, at most', v: d.rMaxKohm, u: 'kΩ', sub: 'per ' + (conn === 'star' ? 'leg of the star' : 'phase, across each element') },
-          { l: 'Fit this E24 value', v: d.pickKohm, u: 'kΩ', sub: 'down to ' + d.ur + ' V in ' + fmt(d.tActual, 1) + ' s' },
-          { l: 'Wattage', v: d.band, u: 'W', txt: d.band === null ? 'Over 5' : null, sub: 'needs ' + fmt(d.rating, 2) + ' W with the factor' }
+          { l: 'Max. resistance', v: d.rMaxKohm, u: 'kΩ', sub: 'per ' + (conn === 'star' ? 'star leg' : 'phase') },
+          { l: 'E24 resistor', v: d.pickKohm, u: 'kΩ', sub: d.ur + ' V in ' + fmt(d.tActual, 1) + ' s' },
+          { l: 'Std. wattage', v: d.band, u: 'W', txt: d.band === null ? 'Over 5' : null, sub: 'needs ' + fmt(d.rating, 2) + ' W' }
         ],
         groups: [
-          { h: 'The rule', rows: [
+          { h: 'Standard', rows: [
             { l: 'Standard', v: null, txt: std === 'iec' ? 'IEC 60831-1 / IS 13340-1' : std === 'ul' ? 'UL 810' : 'Your values' },
-            { l: 'Down to', v: d.ur, u: 'V', d: 0 }, { l: 'Within', v: d.t, u: 's', d: 0 },
-            { l: 'Starting from the peak √2 × U', v: volts * Math.SQRT2, u: 'V', d: 0 }
+            { l: 'Residual volt, discharge time', v: null, txt: d.ur + ' V, ' + d.t + ' s' },
+            { l: 'Peak volt, √2 × U', v: volts * Math.SQRT2, u: 'V', d: 0 }
           ] },
-          { h: 'Resistor', rows: [
-            { l: 'Capacitance it discharges', v: d.cEff, u: 'µF', n: conn === 'star' ? '3 × C per phase for a star of resistors' : 'C per phase' },
+          { h: 'Discharge resistor', rows: [
+            { l: 'MFD discharged', v: d.cEff, u: 'µF', n: conn === 'star' ? '3 × MFD per phase for star resistors' : 'MFD per phase' },
             { l: 'ln(√2 × U ÷ ' + d.ur + ' V)', v: d.k, u: '', d: 4 },
-            { l: 'Resistance, at most', v: d.rMaxKohm, u: 'kΩ' }, { l: 'E24 value at or below it', v: d.pickKohm, u: 'kΩ' },
-            { l: 'Time to ' + d.ur + ' V with it', v: d.tActual, u: 's', d: 1 },
-            { l: 'Voltage across it', v: d.uR, u: 'V', d: 0 },
-            { l: 'Power at rated voltage', v: d.watt, u: 'W', d: 3 }, { l: 'Power at 1.1 × rated', v: d.watt11, u: 'W', d: 3, n: 'IEC 60831-1 allows 1.1 U for 8 h in 24 h' },
-            { l: 'With the factor ×' + fmt(num(s.factor) || 2, 1), v: d.rating, u: 'W', d: 3 }
+            { l: 'Max. resistance', v: d.rMaxKohm, u: 'kΩ' }, { l: 'E24 resistor (≤ max.)', v: d.pickKohm, u: 'kΩ' },
+            { l: 'Discharge time to ' + d.ur + ' V', v: d.tActual, u: 's', d: 1 },
+            { l: 'Volt across resistor', v: d.uR, u: 'V', d: 0 },
+            { l: 'Power at U, at 1.1 U', v: null, txt: fmt(d.watt, 3) + ', ' + fmt(d.watt11, 3), u: 'W', n: 'IEC 60831-1 allows 1.1 U for 8 h in 24 h' },
+            { l: 'Watt rating × ' + fmt(num(s.factor) || 2, 1), v: d.rating, u: 'W', d: 3 }
           ] }
         ],
         scene: { type: 'decay', u0: volts * Math.SQRT2, ur: d.ur, t: d.t, tau: d.pickKohm * 1e3 * d.cEff * 1e-6, tauMax: d.rMaxKohm * 1e3 * d.cEff * 1e-6, label: fmt(d.pickKohm, 0) + ' kΩ' },
@@ -2074,17 +2412,20 @@ function stdOf(s) { return s.std || SET.k.dischargeStd || 'iec'; }
 function concentricModule(id, lead, defaults) {
   const n = id === 'dcw' ? 2 : 3;
   const ord = ['inner', 'middle', 'outer'];
-  const capF = id === 'tcwk' ? [F.n('kvar', 'Output', 'kVAr'), F.n('volts', 'Voltage', 'V'), F.n('freq', 'Frequency', 'Hz'),
-    F.seg('conn', 'Windings connected in', [{ v: 'delta', l: 'Delta' }, { v: 'star', l: 'Star' }], { wide: true, show: realOnly }),
-    F.n('elemMfd', 'Each winding', 'µF', { auto: true, hint: 'Blank: one phase' }), F.n('tol', 'Plus tolerance', '%')]
-    : Array.from({ length: n }, (_, i) => F.n('mfd' + (i + 1), 'Winding ' + (i + 1) + (n === 2 ? (i ? ', outer' : ', inner') : ', ' + ord[i]), 'µF')).concat([F.n('tol', 'Plus tolerance', '%')]);
+  const capF = id === 'tcwk' ? [F.n('kvar', 'Rated kVAr', 'kVAr'), F.n('volts', 'Rated volt', 'V'), F.n('freq', 'Frequency', 'Hz'),
+    F.seg('conn', 'Connection', [{ v: 'delta', l: 'Delta' }, { v: 'star', l: 'Star' }], { span: 2, show: realOnly }),
+    F.n('elemMfd', 'Ele. MFD', 'µF', { auto: true, tip: 'Blank: MFD per phase' }), F.n('tol', 'Tolerance +', '%')]
+    : Array.from({ length: n }, (_, i) => F.n('mfd' + (i + 1), 'Ele. ' + (i + 1) + ' MFD', 'µF', { tip: n === 2 ? (i ? 'Outer' : 'Inner') : ord[i] })).concat(n === 2 ? [F.n('tol', 'Tolerance +', '%')] : [F.n('tol', 'Tolerance +', '%'), F.n('volts', 'Working volt', 'V', { auto: true, tip: 'AC working voltage on each winding, for the film stress check' })]);
+  if (n === 2) capF.push(F.n('volts', 'Working volt', 'V', { auto: true, tip: 'AC working voltage on each winding, for the film stress check' }));
   return {
     nav: 'concentric', title: id === 'dcw' ? 'Double concentric' : id === 'tcw' ? 'Triple concentric' : 'Triple concentric, kVAr', lead, defaults,
     groups: [
-      { h: id === 'tcwk' ? 'Rating' : 'Capacitance', f: capF },
-      id === 'tcwk' ? { h: 'Same capacitor at another voltage', f: [F.n('vout', 'Voltage', 'V'), F.n('freq2', 'Frequency', 'Hz')] } : null,
+      { h: id === 'tcwk' ? 'Rating' : 'Capacitance', cols: 3, f: capF },
+      id === 'tcwk' ? { h: 'Same capacitor at another voltage', cols: 3, fold: true, f: [F.n('vout', 'Volt', 'V'), F.n('freq2', 'Frequency', 'Hz')] } : null,
       { h: 'Film', film: true },
-      { h: 'Core, wraps and cover', f: [F.n('coreOd', 'Core OD', 'mm'), F.n('coreWt', 'Core weight', 'g')].concat(Array.from({ length: n }, (_, i) => F.n('wrap' + (i + 1), i === n - 1 ? 'Wrap over the last' : 'Wrap over ' + (i + 1), 'mm', { hint: 'Added to the diameter' }))).concat([F.n('coverTurns', 'Cover turns', 'turns', { hint: 'Workbook: shown, not added' })]) }
+      { h: 'Core, wraps and cover', cols: 3, f: [F.n('coreOd', 'Core OD', 'mm'), F.n('coreWt', 'Core wt.', 'g'), F.n('coverTurns', 'Cover turns', 'turns', { tip: 'Workbook: shown, not added' })]
+        .concat(Array.from({ length: n }, (_, i) => F.n('wrap' + (i + 1), i === n - 1 ? 'Outer wrap' : 'Inter-wrap ' + (i + 1), 'mm', { tip: 'Insulation wrap over this winding, added to the OD' }))) },
+      potGroup('canId')
     ].filter(Boolean),
     compute(s, m, k) {
       let mfds, kv = null;
@@ -2098,33 +2439,37 @@ function concentricModule(id, lead, defaults) {
       if (!c.ok) return { ok: false, errors: c.errors };
       const coreWt = num(s.coreWt), total = c.totalMass + coreWt + (c.outerWrapCounted ? c.outerWrapMass : 0);
       LAST.concentric = { dias: c.stages.map(st => st.covered), core: num(s.coreOd), h: c.height, at: Date.now() }; save('last', LAST);
+      const p = potting(s, m, k, { dia: c.finalDia, h: c.height, core: num(s.coreOd), vol: c.envelopeVol }, s.canId);
       const groups = [];
       if (kv) {
         const qOut = E.mfdToKvar(kv.mfdTotal, s.freq2, s.vout, 3, s.conn, m);
-        groups.push({ h: 'Rating', rows: [{ l: 'Capacitance per phase', v: kv.mfdEach, u: 'µF' }, { l: 'Nameplate, between two terminals', v: kv.mfdTotal, u: 'µF' }, { l: 'Line current', v: kv.current, u: 'A' },
-          { l: 'Output at ' + fmt(num(s.vout), 0) + ' V, ' + fmt(num(s.freq2), 0) + ' Hz', v: qOut, u: 'kVAr', d: 3 }] });
+        groups.push({ h: 'Rating', rows: [{ l: 'MFD per phase', v: kv.mfdEach, u: 'µF', n: 'nameplate ' + fmt(kv.mfdTotal, 2) + ' µF' }, { l: 'Line current', v: kv.current, u: 'A' },
+          { l: 'kVAr at ' + fmt(num(s.vout), 0) + ' V, ' + fmt(num(s.freq2), 0) + ' Hz', v: qOut, u: 'kVAr', d: 3 }] });
       }
-      c.stages.forEach((st, i) => groups.push({ h: 'Winding ' + (i + 1) + ', ' + fmt(st.mfd, 2) + ' µF', rows: [
-        { l: 'Film length, both films', v: st.length, u: 'm', n: fmt(st.lengthPerFilm, 2) + ' m of each' },
-        { l: 'Wound on', v: st.coreDia, u: 'mm' }, { l: 'Diameter over the winding', v: st.dia, u: 'mm' },
-        { l: 'Diameter over the wrap', v: st.covered, u: 'mm' }, { l: 'Turns', v: st.turns, u: '', d: 0 }, { l: 'Film weight', v: st.mass, u: 'g' }
-      ] }));
+      groups.push({ h: 'Windings (OD / OD over wrap)', rows: c.stages.map((st, i) => ({ l: 'Ele. ' + (i + 1) + ', ' + fmt(st.mfd, 2) + ' µF on Ø' + fmt(st.coreDia, 2), v: null, txt: 'Ø' + fmt(st.dia, 2) + ' / ' + fmt(st.covered, 2), u: 'mm',
+        n: fmt(st.length, 2) + ' m film, ' + fmt(st.turns, 0) + ' turns, ' + fmt(st.mass, 2) + ' g' })) });
       groups.push({ h: 'Whole element', rows: [
-        { l: 'Active width', v: c.activeWidth, u: 'mm' }, { l: 'Height', v: c.height, u: 'mm' },
-        { l: 'Turns, all windings', v: c.totalTurns, u: '', d: 0 },
-        { l: 'Outer cover, ' + fmt(num(s.coverTurns), 0) + ' turns', v: c.outerWrapMass, u: 'g', d: 3, n: c.outerWrapCounted ? 'counted in the weight and diameter' : 'shown only: the workbook counts the last wrap instead' },
-        { l: 'Core', v: coreWt, u: 'g' }, { l: 'Element weight', v: total, u: 'g' }
+        { l: 'Active width, wound height', v: null, txt: fmt(c.activeWidth, 2) + ', ' + fmt(c.height, 2), u: 'mm' },
+        { l: 'No. of turns, all windings', v: c.totalTurns, u: '', d: 0 },
+        { l: 'Cover film, ' + fmt(num(s.coverTurns), 0) + ' turns', v: c.outerWrapMass, u: 'g', d: 3, n: c.outerWrapCounted ? 'counted in the weight and diameter' : 'shown only: the workbook counts the last wrap instead' },
+        { l: 'Core wt., ele. wt.', v: null, txt: fmt(coreWt, 2) + ', ' + fmt(total, 2), u: 'g' }
       ] });
+      groups.push({ h: 'Can and potting', rows: p.rows });
+      const star = m === 'real' && kv && s.conn === 'star';
+      const uEl = kv ? (star ? num(s.volts) / Math.sqrt(3) : num(s.volts)) : num(s.volts);
+      const w0 = { activeWidth: c.activeWidth };
       const stages = c.stages.map((st) => ({ r0: st.coreDia / 2, r1: st.dia / 2, wrap: Math.max(0, (st.covered - st.dia) / 2) }));
       return {
         ok: true, notes: [],
+        checks: modeCheck(m).concat(p.checks, filmChecks(w0, s.film, uEl, m, k, !kv)),
         key: [
-          { l: 'Final diameter', v: c.finalDia, u: 'mm', sub: n + ' windings and their wraps' },
-          { l: 'Film length, all windings', v: c.totalLength, u: 'm', sub: 'both films' },
-          { l: 'Element weight', v: total, u: 'g', sub: 'film, core' + (c.outerWrapCounted ? ' and cover' : '') }
+          { l: 'Final ele. OD', v: c.finalDia, u: 'mm', sub: 'ele. height ' + fmt(p.elH, 2) + ' mm' },
+          { l: 'Film length (all, 2 films)', v: c.totalLength, u: 'm', sub: 'ele. wt. ' + fmt(total, 1) + ' g' },
+          { l: 'Resin mix wt.', v: p.rs.total, u: 'g', sub: 'per element' }
         ],
         groups,
-        scene: { type: 'winding', core: num(s.coreOd), stages, cover: c.outerWrapCounted ? c.coverThk : 0, h: c.height, zinc: 0.5, film: s.film, rings: true },
+        scene: windScene(s, m, stages, c.outerWrapCounted ? c.coverThk : 0, c.height, p, {
+          winding: c.stages.map((st, i) => ['Ele. ' + (i + 1), fmt(st.mfd, 2) + ' µF, OD Ø' + fmt(st.dia, 2)]), cover: ['Cover film', fmt(num(s.coverTurns), 0) + ' turns'] }, true),
         summary: (kv ? fmt(num(s.kvar), 2) + ' kVAr at ' + fmt(num(s.volts), 0) + ' V, ' : mfds.map(v => fmt(v, 2)).join(' + ') + ' µF, ') + filmLine(s.film) + '.',
         save: (id === 'dcw' ? 'DCW ' : 'TCW ') + (kv ? fmt(num(s.kvar), 2) + ' kVAr ' + fmt(num(s.volts), 0) + ' V' : mfds.map(v => fmt(v, 2)).join(' + ') + ' µF')
       };
@@ -2132,25 +2477,36 @@ function concentricModule(id, lead, defaults) {
   };
 }
 
+// The 3D scene for any wound element in a can
+function windScene(s, m, stages, cover, h, p, notes, rings) {
+  const n = Object.assign({
+    core: ['Core', 'OD Ø' + fmt(num(s.coreOd), 1)],
+    zinc: p.zt ? ['Zn spray (schoopage)', fmt(p.zt, 2) + ' mm' + (p.z ? ', ' + fmt(p.z.deposited[0], 2) + ' g' : '')] : ['Zn spray ends', ''],
+    can: p.can ? ['Can', 'ID Ø' + fmt(2 * p.can.r, 1) + ' × ht ' + fmt(p.can.h, 1)] : null,
+    resin: p.can ? ['Resin', 'mix wt. ' + fmt(p.rs.total, 2) + ' g'] : null,
+    level: p.can ? ['Resin fill height', fmt(p.fill, 1) + ' mm'] : null,
+    gap: p.can ? ['Bottom gap', fmt(p.gap, 1) + ' mm'] : null
+  }, notes);
+  return { type: 'winding', core: num(s.coreOd), stages, cover, h, zinc: p.zt || 0.4, zincReal: !!p.zt, gap: p.can ? p.gap : 0, film: s.film, rings: !!rings, can: p.can, notes: n };
+}
+
 // The winding rows shared by Element, kVAr and Flat
-function windRows(w, s, m, coreWt) {
+function windRows(w, s, m, coreWt, total) {
   const series = w.kind === 'series';
   return { h: 'Winding', rows: [
-    { l: 'Capacitance wound', v: w.finMfd, u: 'µF', n: series ? fmt(w.finMfd / w.mult, 2) + ' µF × 4: two sections in series' : num(s.tol) ? 'with +' + fmt(num(s.tol), 1) + ' %' : '' },
+    { l: 'Fin. MFD', v: w.finMfd, u: 'µF', n: series ? fmt(w.finMfd / w.mult, 2) + ' µF × 4: two sections in series' : num(s.tol) ? 'with +' + fmt(num(s.tol), 1) + ' %' : '' },
     { l: 'Active width', v: w.activeWidth, u: 'mm', n: series ? (m === 'real' ? '2 sections of ' + fmt(w.activeWidth / 2, 2) + ' mm' : 'workbook: width − 13.5') : '' },
-    { l: 'Film length, each film', v: w.lengthPerFilm, u: 'm' },
-    { l: 'Film weight', v: w.filmMass, u: 'g' },
-    { l: 'Turns', v: w.turns, u: '', d: 0 },
-    { l: 'Diameter over the film', v: w.dia, u: 'mm' },
-    { l: 'Cover', v: w.coverThk, u: 'mm', d: 3, n: fmt(w.coverMass, 3) + ' g' },
-    { l: 'Core', v: coreWt, u: 'g' },
-    { l: 'Height', v: w.height, u: 'mm', n: m === 'real' && !series && num(s.film.offset) ? 'film width + offset' : '' },
-    { l: 'Surface per µF', v: w.saMfd, u: 'mm²/µF', d: 1 }
+    { l: 'Each film, length and wt.', v: null, txt: fmt(w.lengthPerFilm, 2) + ' m, ' + fmt(w.filmMass / 2, 2) + ' g', u: '', n: 'film wt. ' + fmt(w.filmMass, 2) + ' g in all' },
+    { l: 'No. of turns', v: w.turns, u: '', d: 0 },
+    { l: 'Ele. OD without / with cover', v: null, txt: fmt(w.dia, 2) + ' / ' + fmt(w.diaCov, 2), u: 'mm', n: 'cover thk. ' + fmt(w.coverThk, 3) + ' mm, ' + fmt(w.coverMass, 3) + ' g' },
+    { l: 'Wound height', v: w.height, u: 'mm', n: m === 'real' && !series && num(s.film.offset) ? 'film width + offset' : '' },
+    { l: 'Core wt., ele. wt.', v: null, txt: fmt(coreWt, 2) + ', ' + fmt(total, 2), u: 'g', n: 'film, cover and core' },
+    { l: 'SA/MFD', v: w.saMfd, u: 'mm²/µF', d: 1 }
   ] };
 }
 function fitRow(fit, clearance) {
-  if (!fit) return { l: 'Fits the can', v: null, txt: 'No can given' };
-  return { l: 'Fits the can with ' + fmt(num(clearance), 1) + ' mm clearance', badge: fit.fits ? { c: 'ok', t: 'Yes, ' + fmt(fit.spare, 2) + ' mm spare' } : { c: 'no', t: 'No, ' + fmt(-fit.spare, 2) + ' mm short' } };
+  if (!fit) return { l: 'Can fit', v: null, txt: 'No can given' };
+  return { l: 'Can fit, ' + fmt(num(clearance), 1) + ' mm clearance', badge: fit.fits ? { c: 'ok', t: 'Yes, ' + fmt(fit.spare, 2) + ' spare' } : { c: 'no', t: 'No, ' + fmt(-fit.spare, 2) + ' short' } };
 }
 function filmLine(f) {
   const p = f.preset ? filmByCode(f.preset) : null;
@@ -2214,42 +2570,45 @@ let saveT = 0;
 function persist(id) { clearTimeout(saveT); saveT = setTimeout(() => save('in_' + id, MS[id]), 250); }
 
 /* ---------------- rendering a calculator ---------------- */
+function tipAttr(f) { return f.tip ? ' title="' + esc(f.tip) + '"' : ''; }
 function fieldHtml(f, s, m) {
   if (f.show && !f.show(s, m)) return '';
   const label = f.label2 && !(num(s.count) > 1) ? f.label2 : f.label;
+  const span = f.span ? ' style="grid-column: span ' + f.span + '"' : f.wide ? ' style="grid-column: 1 / -1"' : '';
   if (f.t === 'seg') {
     const cur = f.id === 'std' ? stdOf(s) : f.id === 'conn' ? (s.conn || (SET.k.resistorConn || 'delta')) : s[f.id];
-    return '<div class="f ' + (f.wide ? 'wide' : '') + '"><label>' + esc(label) + '</label><div class="seg full" data-seg="' + f.id + '">' +
-      f.options.map(o => '<button type="button" data-v="' + o.v + '" aria-pressed="' + (String(cur) === String(o.v)) + '">' + esc(o.l) + '</button>').join('') + '</div>' + (f.hint ? '<span class="hint">' + esc(f.hint) + '</span>' : '') + '</div>';
+    return '<div class="f"' + span + '><label' + tipAttr(f) + '>' + esc(label) + '</label><div class="seg full" data-seg="' + f.id + '">' +
+      f.options.map(o => '<button type="button" data-v="' + o.v + '" aria-pressed="' + (String(cur) === String(o.v)) + '">' + esc(o.l) + '</button>').join('') + '</div></div>';
   }
   const v = s[f.id];
-  return '<div class="f ' + (f.wide ? 'wide' : '') + '"><label for="in_' + f.id + '">' + esc(label) + '</label><div class="box"><input id="in_' + f.id + '" data-k="' + f.id + '" type="number" inputmode="decimal" step="any" value="' + (blank(v) ? '' : esc(v)) + '"' + (f.auto ? ' placeholder="auto"' : '') + '>' +
-    (f.unit ? '<span class="u">' + esc(f.unit) + '</span>' : '') + '</div>' + (f.hint ? '<span class="hint">' + esc(f.hint) + '</span>' : '') + '</div>';
+  return '<div class="f"' + span + '><label for="in_' + f.id + '"' + tipAttr(f) + (f.tip ? ' class="tip"' : '') + '>' + esc(label) + '</label><div class="box"' + tipAttr(f) + '><input id="in_' + f.id + '" data-k="' + f.id + '" type="number" inputmode="decimal" step="any" value="' + (blank(v) ? '' : esc(v)) + '"' + (f.auto ? ' placeholder="auto"' : '') + '>' +
+    (f.unit ? '<span class="u">' + esc(f.unit) + '</span>' : '') + '</div></div>';
 }
 function filmHtml(s, m, rule) {
   const f = s.film, series = f.kind === 'series';
   const opts = '<option value="pair"' + (!f.preset && !series ? ' selected' : '') + '>Your own film pair</option><option value="series"' + (!f.preset && series ? ' selected' : '') + '>Your own series film</option>' +
     (FILMS.length ? '<optgroup label="Film drawings">' + FILMS.map(p => '<option value="p:' + esc(p.code) + '"' + (f.preset === p.code ? ' selected' : '') + '>' + esc(p.code + ': ' + fmt(p.thick, 1) + ' µm ' + (p.kind === 'series' ? 'series, ' + fmt(p.width, 1) + ' + ' + fmt(p.widthB, 1) : 'pair, ' + fmt(p.width, 1)) + ' mm') + '</option>').join('') + '</optgroup>' : '');
-  const ff = (k, label, unit, hint) => '<div class="f"><label for="fl_' + k + '">' + esc(label) + '</label><div class="box"><input id="fl_' + k + '" data-film="' + k + '" type="number" inputmode="decimal" step="any" value="' + (blank(f[k]) ? '' : esc(f[k])) + '"><span class="u">' + unit + '</span></div>' + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</div>';
-  const wbKvar = m === 'workbook' && rule === 'kvar';
-  let h = '<div class="f wide"><label for="fl_pick">Film</label><div class="box sel"><select id="fl_pick" data-film="pick">' + opts + '</select></div></div><div class="fields" style="margin-top:12px">' +
-    ff('thick', 'Thickness', 'µm') + ff('width', series ? 'Film A width' : 'Width', 'mm');
-  if (series) h += ff('widthB', 'Film B width', 'mm', m === 'workbook' ? 'Not used by the workbook' : 'Centred on film A') + ff('cfm', 'Centre free margin', 'mm', m === 'workbook' ? 'Not used by the workbook' : '') + ff('margin', 'Free margin, film B', 'mm', m === 'workbook' ? 'Not used by the workbook' : '');
-  else h += ff('margin', 'Free margin', 'mm', wbKvar ? 'Workbook uses W − 6.5' : '') + ff('offset', 'Winding offset', 'mm', wbKvar ? 'Workbook uses W − 6.5' : '');
+  const wb = m === 'workbook', wbKvar = wb && rule === 'kvar';
+  const ff = (k, label, unit, tip) => '<div class="f"><label for="fl_' + k + '"' + (tip ? ' class="tip" title="' + esc(tip) + '"' : '') + '>' + esc(label) + '</label><div class="box"><input id="fl_' + k + '" data-film="' + k + '" type="number" inputmode="decimal" step="any" value="' + (blank(f[k]) ? '' : esc(f[k])) + '"><span class="u">' + unit + '</span></div></div>';
+  let h = '<div class="box sel"><select id="fl_pick" data-film="pick" aria-label="Film">' + opts + '</select></div><div class="fields c3" style="margin-top:10px">' +
+    ff('thick', 'Film thk.', 'µm') + ff('width', series ? 'Film A width' : 'Film width', 'mm', series ? 'Film A, the wider film' : '');
+  if (series) h += ff('widthB', 'Film B width', 'mm', wb ? 'Not used by the workbook' : 'Film B, centred on film A') + ff('cfm', 'CFM', 'mm', wb ? 'Not used by the workbook' : 'Centre free margin of film A') + ff('margin', 'Free margin (FM)', 'mm', wb ? 'Not used by the workbook' : 'Free margin on each edge of film B');
+  else h += ff('margin', 'Free margin (FM)', 'mm', wbKvar ? 'The kVAr sheet uses W − 6.5' : 'Free margin of each film') + ff('offset', 'Offset', 'mm', wbKvar ? 'The kVAr sheet uses W − 6.5' : 'Winding offset between the two films');
   h += '</div>' + filmMap(f, m, rule);
-  if (!FILMS.length) h += '<p class="hint" style="margin:8px 0 0;color:var(--ink-faint);font-size:12px">Film drawings load from the CapHub sheet once you are online.</p>';
+  if (!FILMS.length) h += '<p class="hint" style="margin:6px 0 0;color:var(--ink-faint);font-size:12px">Film drawings load from the CapHub sheet once you are online.</p>';
   return h;
 }
-
+const FOLD = load('fold', {});
 function renderInputs(id) {
   const mod = MODS[id], s = modState(id), m = mode();
   let h = '<div class="mod-head"><p>' + esc(mod.lead) + '</p>' + modePill() + '</div>';
-  if (mod.nav === 'concentric') h += '<div class="seg full" data-sub style="margin-bottom:16px"><button data-v="dcw" aria-pressed="' + (id === 'dcw') + '">Two</button><button data-v="tcw" aria-pressed="' + (id === 'tcw') + '">Three</button><button data-v="tcwk" aria-pressed="' + (id === 'tcwk') + '">Three, from kVAr</button></div>';
+  if (mod.nav === 'concentric') h += '<div class="seg full" data-sub style="margin-bottom:12px"><button data-v="dcw" aria-pressed="' + (id === 'dcw') + '">Two</button><button data-v="tcw" aria-pressed="' + (id === 'tcw') + '">Three</button><button data-v="tcwk" aria-pressed="' + (id === 'tcwk') + '">Three, from kVAr</button></div>';
   mod.groups.forEach(g => {
-    h += '<div class="grp"><div class="grp-h"><h3>' + esc(g.h) + '</h3></div>' + (g.from ? fromLinks() : '');
+    const key = id + ':' + g.h, folded = FOLD[key] !== undefined ? FOLD[key] : !!g.fold;
+    h += '<div class="grp' + (folded ? ' folded' : '') + '"><button class="grp-h" data-fold="' + esc(key) + '" aria-expanded="' + !folded + '"><h3>' + esc(g.h) + '</h3><span class="chev"></span></button><div class="grp-b">' + (g.from ? fromLinks() : '');
     if (g.film) h += filmHtml(s, m, g.rule);
-    else h += '<div class="fields">' + g.f.map(f => fieldHtml(f, s, m)).join('') + '</div>';
-    h += '</div>';
+    else h += '<div class="fields' + (g.cols === 3 ? ' c3' : '') + '">' + g.f.map(f => fieldHtml(f, s, m)).join('') + '</div>';
+    h += '</div></div>';
   });
   $('#inputs').innerHTML = h;
 }
@@ -2262,34 +2621,54 @@ function modePill() { const wb = mode() === 'workbook'; return '<button class="m
 
 function valHtml(r) {
   if (r.badge) return '<span class="badge ' + r.badge.c + '">' + esc(r.badge.t) + '</span>';
-  if (r.txt) return esc(r.txt) + (r.u && r.v !== null ? '<small>' + esc(r.u) + '</small>' : '');
+  if (r.txt) return esc(r.txt) + (r.u ? '<small>' + esc(r.u) + '</small>' : '');
   return fmt(r.v, r.d === undefined ? 2 : r.d) + (r.u ? '<small>' + esc(r.u) + '</small>' : '');
 }
 function keyHtml(kk, i) {
   return '<div class="key-n' + (i === 0 ? ' lead' : '') + (kk.txt && kk.txt.length > 9 ? ' long' : '') + '"><span class="l">' + esc(kk.l) + '</span><span class="v">' + (kk.txt ? esc(kk.txt) : fmt(kk.v, kk.d === undefined ? 2 : kk.d)) + (kk.u ? '<small>' + esc(kk.u) + '</small>' : '') + '</span>' + (kk.sub ? '<span class="d">' + esc(kk.sub) + '</span>' : '') + '</div>';
 }
 function noteHtml(n) { return '<div class="note ' + n.c + '">' + (n.c === 'info' ? IC.info : IC.warn) + '<span>' + esc(n.t) + '</span></div>'; }
+const CHK_IC = { ok: 'ok', warn: 'warn', bad: 'no', info: 'info' };
+function checkSummary(list) {
+  const n = { ok: 0, warn: 0, bad: 0 }; (list || []).forEach(c => { if (n[c.c] !== undefined) n[c.c]++; });
+  return n;
+}
+function checksHtml(res, s) {
+  const list = res.checks || [], n = checkSummary(list);
+  const open = load('chkOpen', true);
+  const state = n.bad ? 'bad' : n.warn ? 'warn' : 'ok';
+  const head = n.bad ? n.bad + (n.bad === 1 ? ' error' : ' errors') + (n.warn ? ', ' + n.warn + ' to check' : '') : n.warn ? n.warn + ' to check' : 'All clear';
+  return '<section class="check ' + state + (open ? ' open' : '') + '"><button class="chk-h" data-act="chk" aria-expanded="' + open + '"><span class="dot"></span><b>Design check</b><span class="sum">' + esc(head) + '</span><span class="chev"></span></button>' +
+    '<div class="chk-b"><ul>' + list.map(c => '<li class="' + c.c + '">' + IC[CHK_IC[c.c]] + '<span><b>' + esc(c.t) + '</b> ' + esc(c.d || '') + '</span></li>').join('') + '</ul>' +
+    '<textarea data-remarks rows="2" maxlength="600" placeholder="Remarks for this design, printed on the PDF">' + esc(s.remarks || '') + '</textarea></div></section>';
+}
 
 let CUR = { id: null, res: null, played: {} };
 function renderResults(id) {
-  const res = MODS[id].compute(modState(id), mode(), K());
+  const s = modState(id);
+  const res = MODS[id].compute(s, mode(), K());
   CUR.res = res;
-  let h = '';
+  let h = '<div class="r-scroll">' + (document.body.classList.contains('stage-min') ? '<button class="btn small show3d" data-act="min">' + IC.cube + 'Show the 3D view</button>' : '');
   if (!res.ok) {
-    h = '<div class="keys">' + keyHtml({ l: 'Check the inputs', v: null, txt: '—' }, 0) + '</div>' + (res.errors || []).map(t => noteHtml({ c: 'bad', t })).join('');
-    $('#mkeys').innerHTML = '';
+    h += '<div class="keys">' + keyHtml({ l: 'Check the inputs', v: null, txt: '—' }, 0) + '</div>' + (res.errors || []).map(t => noteHtml({ c: 'bad', t })).join('');
+    $('#mkeys').innerHTML = ''; $('#hud').innerHTML = '';
   } else {
-    h = '<div class="keys">' + res.key.map(keyHtml).join('') + '</div>' + (res.notes || []).map(noteHtml).join('');
-    $('#mkeys').innerHTML = res.key.map(keyHtml).join('');
+    const keys = res.key.map(keyHtml).join('');
+    h += '<div class="keys">' + keys + '</div>' + (res.notes || []).map(noteHtml).join('');
+    $('#mkeys').innerHTML = keys; $('#hud').innerHTML = keys;
+    h += checksHtml(res, s);
     res.groups.forEach(g => {
-      h += '<div class="rgrp"><h4>' + esc(g.h) + '</h4>' + g.rows.filter(Boolean).map(r => '<div class="row"><span class="l">' + esc(r.l) + (r.n ? '<span class="n">' + esc(r.n) + '</span>' : '') + '</span><span class="v">' + valHtml(r) + '</span></div>').join('') + '</div>';
+      h += '<div class="rgrp"><h4>' + esc(g.h) + '</h4>' + g.rows.filter(Boolean).map(r => '<div class="row"' + (r.n ? ' title="' + esc(r.l + ': ' + r.n) + '"' : '') + '><span class="l">' + esc(r.l) + (r.n ? '<span class="n">' + esc(r.n) + '</span>' : '') + '</span><span class="v">' + valHtml(r) + '</span></div>').join('') + '</div>';
     });
   }
-  h += '<div class="actions"><button class="btn pri" data-act="save">' + IC.save + 'Save design</button><button class="btn" data-act="print">' + IC.print + 'Print ticket</button><button class="btn small wide" data-act="copy">' + IC.copy + 'Copy the results</button></div>';
+  h += '</div><div class="actions"><button class="btn pri" data-act="save">' + IC.save + 'Save</button><button class="btn" data-act="print">' + IC.print + 'PDF</button><button class="btn" data-act="copy" aria-label="Copy the results" title="Copy the results">' + IC.copy + '</button></div>';
   $('#results').innerHTML = h;
+  const n = checkSummary(res.checks);
+  const badge = $('#sCheck');
+  if (badge) { badge.hidden = !res.ok || !(res.checks || []).length; badge.className = 'chip check-chip ' + (n.bad ? 'bad' : n.warn ? 'warn' : 'ok'); badge.querySelector('span').textContent = n.bad ? n.bad + (n.bad === 1 ? ' error' : ' errors') : n.warn ? n.warn + ' to check' : 'Design check clear'; }
   $('#sTitle').textContent = MODS[id].title;
   $('#sSub').textContent = res.ok ? res.summary || '' : 'Some inputs need fixing before this can be drawn.';
-  $('#sNote').textContent = mode() === 'workbook' ? 'Workbook formulas, as in Cap_Formula.xlsx' : 'Drawn to scale. Drag to turn, pinch or scroll to zoom.';
+  $('#sNote').textContent = mode() === 'workbook' ? 'Workbook formulas, as in Cap_Formula.xlsx' : '';
   return res;
 }
 
@@ -2382,7 +2761,18 @@ const App = (function () {
         else if (act === 'save') saveDesign();
         else if (act === 'print') printTicket();
         else if (act === 'copy') copyResults();
+        else if (act === 'min') toggleStage();
+        else if (act === 'chk' || act === 'chkgo') {
+          const box = $('#results .check'); if (!box) return;
+          const open = act === 'chkgo' ? true : !box.classList.contains('open');
+          box.classList.toggle('open', open); box.querySelector('.chk-h').setAttribute('aria-expanded', open); save('chkOpen', open);
+          if (act === 'chkgo') box.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+        }
       }
+    });
+    $('#results').addEventListener('input', (e) => {
+      if (e.target.dataset.remarks === undefined || !CUR.id) return;
+      modState(CUR.id).remarks = e.target.value; persist(CUR.id);
     });
     const inp = $('#inputs');
     inp.addEventListener('input', (e) => {
@@ -2407,6 +2797,8 @@ const App = (function () {
     });
     inp.addEventListener('click', (e) => {
       const id = CUR.id; if (!id) return;
+      const fold = e.target.closest('[data-fold]');
+      if (fold) { const g = fold.parentElement, f = !g.classList.contains('folded'); g.classList.toggle('folded', f); fold.setAttribute('aria-expanded', !f); FOLD[fold.dataset.fold] = f; save('fold', FOLD); return; }
       const sub = e.target.closest('[data-sub] button');
       if (sub) { SET.conc = sub.dataset.v; saveSettings(); showModule(sub.dataset.v); return; }
       const seg = e.target.closest('[data-seg] button');
@@ -2431,9 +2823,15 @@ const App = (function () {
       else if (r.auth) { save('verifier', ''); }  // the PIN changed: the old one stops opening this device offline
     } catch (e) {}
   }
+  function toggleStage() {
+    const min = !document.body.classList.contains('stage-min');
+    document.body.classList.toggle('stage-min', min); save('stageMin', min);
+    if (CUR.id) { const res = renderResults(CUR.id); if (!min) setTimeout(() => { Stage.resize(); Stage.update(res.ok ? res.scene : null, false); }, 30); }
+  }
   function start() {
     if (started) { go(); return; }
     started = true;
+    document.body.classList.toggle('stage-min', !!load('stageMin', false));
     renderNav(); bind();
     window.addEventListener('hashchange', go);
     go();
@@ -2484,6 +2882,8 @@ function resultText() {
   const lines = ['CapHub ' + MODS[id].title + ' (' + (mode() === 'workbook' ? 'workbook formulas' : 'real-world physics') + ')', res.summary || '', ''];
   res.key.forEach(k => lines.push(k.l + ': ' + (k.txt || fmt(k.v, k.d === undefined ? 2 : k.d)) + (k.u ? ' ' + k.u : '')));
   res.groups.forEach(g => { lines.push('', g.h); g.rows.filter(Boolean).forEach(r => lines.push('  ' + r.l + ': ' + (r.badge ? r.badge.t : (r.txt || fmt(r.v, r.d === undefined ? 2 : r.d)) + (r.u ? ' ' + r.u : '')))); });
+  if ((res.checks || []).length) { lines.push('', 'Design check'); res.checks.forEach(c => lines.push('  ' + ({ ok: 'OK', warn: 'Check', bad: 'Error', info: 'Note' }[c.c]) + ': ' + c.t + (c.d ? ', ' + c.d : ''))); }
+  if (s.remarks) lines.push('', 'Remarks', '  ' + s.remarks);
   return lines.join('\n');
 }
 async function copyResults() {
@@ -2502,25 +2902,48 @@ function inputRows(id) {
     g.f.forEach(f => {
       if (f.show && !f.show(s, m)) return;
       if (f.t === 'seg') { const cur = f.id === 'std' ? stdOf(s) : f.id === 'conn' ? (s.conn || SET.k.resistorConn || 'delta') : s[f.id]; const o = f.options.find(x => String(x.v) === String(cur)); out.push([f.label, o ? o.l : String(cur)]); }
-      else out.push([f.label, blank(s[f.id]) ? 'auto' : s[f.id] + (f.unit ? ' ' + f.unit : '')]);
+      else out.push([f.label, blank(s[f.id]) ? (f.id === 'volts' ? 'not given' : 'auto') : s[f.id] + (f.unit ? ' ' + f.unit : '')]);
     });
   });
   return out;
 }
-function printTicket() {
+// One A4 page: 3D picture and section drawing, inputs, results, design check, remarks, signatures.
+let printing = false;
+async function printTicket() {
   const id = CUR.id, res = CUR.res;
   if (!id || !res || !res.ok) { toast('Fix the inputs first.'); return; }
-  const rows = (list) => '<table>' + list.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>').join('') + '</table>';
-  const resRows = [];
-  res.key.forEach(k => resRows.push([k.l, (k.txt || fmt(k.v, k.d === undefined ? 2 : k.d)) + (k.u ? ' ' + k.u : '')]));
-  let groups = '';
-  res.groups.forEach(g => { groups += '<h3>' + esc(g.h) + '</h3>' + rows(g.rows.filter(Boolean).map(r => [r.l, r.badge ? r.badge.t : (r.txt || fmt(r.v, r.d === undefined ? 2 : r.d)) + (r.u ? ' ' + r.u : '')])); });
-  const when = new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  $('#print').innerHTML = '<div class="ph"><div><h1>' + esc(MODS[id].title) + ' ticket</h1><div>' + esc(res.summary || '') + '</div></div><div class="m">CALGAS Capacitors, CapHub ' + APP_VERSION + '<br>' + esc(when) + (SET.name ? '<br>Prepared by ' + esc(SET.name) : '') + '<br>' + (mode() === 'workbook' ? 'Workbook formulas (Cap_Formula.xlsx)' : 'Real-world physics') + '</div></div>' +
-    '<div class="cols"><div><h3>Inputs</h3>' + rows(inputRows(id)) + '</div><div><h3>Key results</h3>' + rows(resRows) + groups + '</div></div>' +
-    (res.scene ? '<div class="draw">' + Stage.section(res.scene, { ink: '#111', fill: 'rgba(0,0,0,0.06)', resin: 'rgba(160,110,40,0.12)', key: '#9E5624', warn: '#A86B0C' }) + '</div>' : '') +
-    '<div class="sig"><div>Prepared</div><div>Checked</div><div>Approved</div></div><div class="foot"><span>Not to scale unless printed at 100 %. Check against the drawing before winding.</span><span>Format: CapHub ticket</span></div>';
-  setTimeout(() => window.print(), 60);
+  if (printing) return; printing = true;
+  try {
+    const s = modState(id);
+    const val = (r) => r.badge ? r.badge.t : (r.txt || fmt(r.v, r.d === undefined ? 2 : r.d)) + (r.u ? ' ' + r.u : '');
+    const rows = (list) => '<table>' + list.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>').join('') + '</table>';
+    let groups = '';
+    res.groups.forEach(g => { groups += '<h3>' + esc(g.h) + '</h3>' + rows(g.rows.filter(Boolean).map(r => [r.l, val(r)])); });
+    const keys = res.key.map(k => '<div><span>' + esc(k.l) + '</span><b>' + esc((k.txt || fmt(k.v, k.d === undefined ? 2 : k.d)) + (k.u ? ' ' + k.u : '')) + '</b>' + (k.sub ? '<i>' + esc(k.sub) + '</i>' : '') + '</div>').join('');
+    const checks = (res.checks || []).map(c => '<li class="' + c.c + '"><b>' + ({ ok: 'OK', warn: 'Check', bad: 'Error', info: 'Note' }[c.c]) + '</b> ' + esc(c.t) + (c.d ? ': ' + esc(c.d) : '') + '</li>').join('');
+    const snap = await Stage.snapshot();
+    const drawing = res.scene ? Stage.section(res.scene, { ink: '#1f2937', fill: 'rgba(0,0,0,0.07)', resin: 'rgba(170,115,40,0.16)', key: '#9E5624', warn: '#A86B0C', paper: '#fff' }) : '';
+    const when = new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const n = checkSummary(res.checks);
+    $('#print').innerHTML = '<div class="pp">' +
+      '<div class="ph"><div><h1>' + esc(MODS[id].title) + '</h1><div class="sm">' + esc(res.summary || '') + '</div></div><div class="m"><b>CALGAS Capacitors</b><br>CapHub ' + esc(APP_VERSION) + ', ' + esc(when) + (SET.name ? '<br>Prepared by ' + esc(SET.name) : '') + '<br>' + (mode() === 'workbook' ? 'Workbook formulas (Cap_Formula.xlsx)' : 'Real-world physics') + '</div></div>' +
+      '<div class="pv' + (snap && drawing ? '' : ' one') + '">' + (snap ? '<figure><img src="' + snap.url + '" alt="3D section"><figcaption>3D view, half section</figcaption></figure>' : '') + (drawing ? '<figure class="dw">' + drawing + '<figcaption>' + (res.scene.type === 'decay' ? 'Discharge curve' : 'Section drawing') + '</figcaption></figure>' : '') + '</div>' +
+      '<div class="pk">' + keys + '</div>' +
+      '<div class="pc"><div><h3>Inputs</h3>' + rows(inputRows(id)) + '</div><div>' + groups + '</div>' +
+      '<div><h3>Design check: ' + (n.bad ? n.bad + ' error' + (n.bad > 1 ? 's' : '') : n.warn ? n.warn + ' to check' : 'clear') + '</h3><ul class="pchk">' + (checks || '<li>No checks for this calculator.</li>') + '</ul>' +
+      '<h3>Remarks</h3><p class="rm">' + (s.remarks ? esc(s.remarks).replace(/\n/g, '<br>') : '&nbsp;') + '</p></div></div>' +
+      '<div class="sig"><div>Prepared</div><div>Checked</div><div>Approved</div></div>' +
+      '<div class="foot"><span>Pictures are to scale on screen, not on paper. Check against the drawing before production.</span><span>CapHub design sheet</span></div></div>';
+    // fit everything on one A4 page (190 × 277 mm printable)
+    const pr = $('#print'), pp = $('.pp', pr);
+    await Promise.all($$('img', pr).map(i => i.decode ? i.decode().catch(() => {}) : null));
+    pr.classList.add('measure');
+    pp.style.zoom = '';
+    const pageH = 277 * 96 / 25.4 - 6, hgt = pp.scrollHeight;
+    pp.style.zoom = hgt > pageH ? String(Math.max(0.5, pageH / hgt)) : '';
+    pr.classList.remove('measure');
+    setTimeout(() => window.print(), 80);
+  } finally { printing = false; }
 }
 function askPin(why) {
   dialog({
@@ -2669,6 +3092,7 @@ const Book = (function () {
       T('Line current', 'I = Q ÷ (√3 × U)', 'I = Q ÷ (1.732 × U)', '')
     ] },
     { h: 'Resin', p: 'Potting fills the can up to the resin level, less the element.', rows: [
+      T('Resin level', 'bottom gap + element height (+ 2 × zinc) + resin over the element', 'Same, without the zinc', 'The bottom gap (2 mm by default) is filled with resin too'),
       T('Space for resin', 'π × (bore ÷ 2)² × level − element envelope', 'Same with π = 3.14', ''),
       T('Resin and hardener', 'mixed weight = space × density, split 100 : ratio', 'resin = space × density, hardener added on top', 'The workbook mixes ratio % more than the space holds')
     ] },
@@ -2740,6 +3164,7 @@ const Settings = (function () {
     ['coverUm', 'Cover film per turn', 'µm', ''], ['coverDensity', 'Cover film density', 'g/cm³', 'PP 0.905, PET 1.39'], ['coreGPerMm', 'Core weight per mm', 'g/mm', 'Workbook 2 ÷ 75'],
     ['zincDensity', 'Sprayed zinc density', 'g/cm³', '6.2 to 6.8; solid 7.14'], ['zincDE', 'Zinc landing on the element', '%', 'Arc spray 65 to 70'], ['resinLoss', 'Extra resin for losses', '%', '']
   ];
+  const LIM = [['maxStress', 'Film stress limit', 'V/µm', 'rms on one film layer'], ['minGap', 'Bottom gap, at least', 'mm', ''], ['minOver', 'Resin over the element, at least', 'mm', '']];
   function render() {
     const k = K(), wb = mode() === 'workbook';
     const seg = (key, cur, opts) => '<div class="seg" data-set="' + key + '">' + opts.map(o => '<button data-v="' + o[0] + '" aria-pressed="' + (String(cur) === String(o[0])) + '">' + o[1] + '</button>').join('') + '</div>';
@@ -2749,6 +3174,8 @@ const Settings = (function () {
       '<section><h2>Materials</h2><p>Used by real-world physics only.</p><div class="fields">' +
       MAT.map(m => '<div class="f"><label for="k_' + m[0] + '">' + m[1] + '</label><div class="box"><input id="k_' + m[0] + '" data-kk="' + m[0] + '" type="number" step="any" inputmode="decimal" value="' + k[m[0]] + '">' + (m[2] ? '<span class="u">' + m[2] + '</span>' : '') + '</div>' + (m[3] ? '<span class="hint">' + m[3] + '</span>' : '') + '</div>').join('') +
       '</div><div style="margin-top:14px"><button class="btn small" data-s="reset">Back to the standard values</button></div></section>' +
+      '<section><h2>Design check limits</h2><p>The design check on every calculator warns when a design passes these. Set them to your own rules.</p><div class="fields">' +
+      LIM.map(m => '<div class="f"><label for="k_' + m[0] + '">' + m[1] + '</label><div class="box"><input id="k_' + m[0] + '" data-kk="' + m[0] + '" type="number" step="any" inputmode="decimal" value="' + k[m[0]] + '"><span class="u">' + m[2] + '</span></div>' + (m[3] ? '<span class="hint">' + m[3] + '</span>' : '') + '</div>').join('') + '</div></section>' +
       '<section><h2>Discharge resistors</h2><p>The starting choices in the discharge calculator.</p>' +
       '<div class="set-row"><div class="t"><b>Rule</b><span>' + (k.dischargeStd === 'ul' ? 'UL 810: 50 V within 1 minute' : 'IEC 60831-1 and IS 13340-1: 75 V within 3 minutes') + '</span></div>' + seg('dischargeStd', k.dischargeStd, [['iec', 'IEC'], ['ul', 'UL']]) + '</div>' +
       '<div class="set-row"><div class="t"><b>Resistors connected in</b><span>Across each element, or a star</span></div>' + seg('resistorConn', k.resistorConn, [['delta', 'Delta'], ['star', 'Star']]) + '</div>' +
