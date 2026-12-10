@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="3.4.1">
+<meta name="app-version" content="3.4.2">
 <meta name="description" content="CapHub — winding, potting, zinc and discharge calculations for metallised film capacitors.">
 <title>CapHub</title>
 <meta name="theme-color" content="#0E1726">
@@ -78,7 +78,12 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
   font-variation-settings: 'wdth' 90; transition: background .12s, transform .08s; }
 .keypad button:active { transform: scale(.96); background: var(--surface-3); }
 .keypad .ghost { background: transparent; border-color: transparent; font-size: 14px; color: var(--ink-soft); }
-.lock-foot { margin-top: 22px; font-size: 12.5px; color: var(--ink-faint); }
+.lock-foot { margin-top: 26px; font-size: 11.5px; color: var(--ink-faint); display: flex; flex-direction: column; align-items: center; gap: 7px; }
+/* CALGAS TM logo (10 Dec 2026): white on dark, colour on light. */
+.co-logo { display: block; height: 30px; width: auto; }
+.co-on-light { display: none; }
+[data-theme="light"] .co-on-light { display: block; }
+[data-theme="light"] .co-on-dark { display: none; }
 
 /* ---------------- shell ---------------- */
 #app { position: fixed; inset: 0; display: grid; grid-template-columns: 84px 352px minmax(0, 1fr) 372px; grid-template-rows: 100%; }
@@ -87,6 +92,7 @@ body.stage-min #stage { display: none; }
 #rail { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 14px 8px; border-right: 1px solid var(--line); overflow-y: auto; scrollbar-width: none; }
 .brand { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 14px; padding: 4px 0 12px; border-bottom: 1px solid var(--line); }
 .brand svg { width: 34px; height: 34px; }
+.brand .app-icon { width: 40px; height: 40px; border-radius: 22.4%; box-shadow: 0 0 0 1px rgba(255,255,255,.12); display: block; }
 .brand b { font-size: 12px; font-weight: 700; font-variation-settings: 'wdth' 112; letter-spacing: .01em; }
 .nav-btn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px 9px; border: 0; border-radius: var(--r-m);
   background: transparent; color: var(--ink-soft); font-size: 11.5px; font-weight: 540; line-height: 1.15; text-align: center; transition: color .15s, background .15s; }
@@ -582,7 +588,7 @@ a.ca-card:focus-visible { outline: 2px solid var(--ca); outline-offset: 2px; }
     <div class="pin-dots" id="pinDots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <div class="lock-msg" id="lockMsg" role="status" aria-live="polite"></div>
     <div class="keypad" id="keypad"></div>
-    <div class="lock-foot">CALGAS Capacitors, Navsari</div>
+    <div class="lock-foot"><img class="co-logo co-on-dark" src="icons/calgas-logo-white.png" alt="CALGAS Capacitors" width="126" height="30"><img class="co-logo co-on-light" src="icons/calgas-logo.png" alt="CALGAS Capacitors" width="126" height="30"><span>CALGAS Mobility Pvt. Ltd., Navsari</span></div>
   </div>
 </div>
 
@@ -1177,7 +1183,10 @@ const AppPrompts = (function () {
     watchFormErrors(cfg.errorSel || '.form-error, .modal-error');
     if (/[?&]u=\d+/.test(location.search)) { try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) {} }
     build();
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; scheduleInstall('prompt'); });
+    // The browser only offers to install an app that isn't installed, so an
+    // offer means it was uninstalled since we noted it (uninstalling keeps the
+    // site's storage): forget the note and show the card again (10 Dec 2026).
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; if (!standalone()) store('installed'); scheduleInstall('prompt'); });
     window.addEventListener('appinstalled', () => { store('installed', '1'); hideInstall(); });
     if (isIOS() && !standalone()) scheduleInstall('ios');
     if (standalone()) store('installed', '1');
@@ -1365,7 +1374,7 @@ var CalgasFiles = (function () {
 
 const SPIRAL = 'M50.00 39.50 L51.21 39.40 L52.44 39.44 L53.67 39.62 L54.90 39.95 L56.10 40.43 L57.25 41.05 L58.34 41.81 L59.34 42.70 L60.25 43.72 L61.05 44.85 L61.72 46.08 L62.26 47.39 L62.64 48.78 L62.87 50.22 L62.93 51.70 L62.82 53.20 L62.53 54.69 L62.07 56.15 L61.44 57.57 L60.64 58.93 L59.68 60.20 L58.56 61.36 L57.31 62.41 L55.92 63.31 L54.43 64.05 L52.84 64.63 L51.18 65.03 L49.47 65.24 L47.72 65.24 L45.97 65.05 L44.23 64.66 L42.52 64.06 L40.89 63.26 L39.33 62.27 L37.89 61.10 L36.57 59.76 L35.40 58.26 L34.41 56.62 L33.60 54.86 L32.98 53.00 L32.59 51.07 L32.41 49.08 L32.46 47.06 L32.74 45.05 L33.25 43.06 L34.00 41.13 L34.97 39.28 L36.15 37.53 L37.54 35.92 L39.12 34.46 L40.87 33.18 L42.77 32.10 L44.79 31.23 L46.93 30.59 L49.14 30.20 L51.39 30.06 L53.67 30.18 L55.94 30.56 L58.17 31.20 L60.33 32.10 L62.39 33.25 L64.33 34.64 L66.10 36.25 L67.70 38.06 L69.08 40.07 L70.24 42.23 L71.16 44.53 L71.81 46.94 L72.18 49.42 L72.28 51.95 L72.08 54.49 L71.59 57.01 L70.81 59.48 L69.75 61.87 L68.41 64.13 L66.82 66.24 L64.98 68.17 L62.92 69.89 L60.66 71.38 L58.23 72.60 L55.66 73.56 L52.97 74.21 L50.21 74.56 L47.41 74.60 L44.61 74.31 L41.84 73.71 L39.13 72.78 L36.53 71.55 L34.08 70.02 L31.79 68.21 L29.72 66.14 L27.88 63.83 L26.30 61.30 L25.01 58.60 L24.03 55.76 L23.38 52.80 L23.06 49.76 L23.10 46.70 L23.48 43.63 L24.21 40.61 L25.29 37.68 L26.70 34.87 L28.43 32.22 L30.46 29.77 L32.78 27.55 L35.34 25.60 L38.13 23.95 L41.10 22.61 L44.22 21.61 L47.46 20.97 L50.77 20.70 L54.10 20.81 L57.42 21.30 L60.69 22.16 L63.85 23.40 L66.86 25.00 L69.69 26.94 L72.30 29.20 L74.65 31.76 L76.70 34.58 L78.43 37.64 L79.81 40.89 L80.82 44.29 L81.43 47.80 L81.65 51.38 L81.46 54.98 L80.85 58.56 L79.85 62.06 L78.44 65.44 L76.65 68.66 L74.49 71.67 L71.99 74.42 L69.18 76.90 L66.10 79.04 L62.77 80.83 L59.25 82.24 L55.56 83.25 L51.77 83.84 L47.92 83.99 L44.06 83.70 L40.23 82.98 L36.50 81.81 L32.90 80.23 L29.49 78.23 L26.31 75.86 L23.40 73.12 L20.82 70.06 L18.59 66.70 L16.74 63.10 L15.31 59.30 L14.31 55.33 L13.77 51.27 L13.69 47.14 L14.08 43.02 L14.94 38.94 L16.26 34.98 L18.03 31.17 L20.23 27.57 L22.84 24.23 L25.82 21.19 L29.15 18.50 L32.77 16.19 L36.65 14.29 L40.74 12.85 L44.98 11.87 L49.33 11.38 L53.72 11.38 L58.10 11.88 L62.42 12.89 L66.61 14.38 L70.63 16.34 L74.41 18.76 L77.91 21.60 L81.07 24.84 L83.86 28.43 L86.24 32.32 L88.17 36.48 L89.62 40.85 L90.57 45.38 L91.00 50.00';
 /* CapHub 3.0 — core: storage, settings, API, lock, films, small UI helpers */
-const APP_VERSION = '3.4.1';
+const APP_VERSION = '3.4.2';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzUAHe79SOXduuLaVqEnpmVrzRAaiGnuB_5k4cIvqRhHgwCd3vmpyA3eExYrIgaviLTHg/exec';
 const E = window.CapEngine;
 const KEY = 'caphub3_';
@@ -3001,7 +3010,7 @@ const App = (function () {
   const played = {};
   function navBtn(n) { return '<button class="nav-btn" data-nav="' + n.id + '">' + IC[n.ic] + '<span>' + n.l + '</span></button>'; }
   function renderNav() {
-    $('#rail').innerHTML = '<div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="' + SPIRAL + '" fill="none" stroke="var(--silver)" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="7" fill="var(--copper)"/></svg><b>CapHub</b></div>' +
+    $('#rail').innerHTML = '<div class="brand"><img class="app-icon" src="icons/icon-192.png" alt="" width="40" height="40"><b>CapHub</b></div>' +
       NAV.map(n => n.gap ? '<div class="rail-gap"></div>' : navBtn(n)).join('');
     $('#mnav').innerHTML = PHONE_NAV.map(id => navBtn(NAV.find(n => n.id === id))).join('') + '<button class="nav-btn" data-nav="more">' + IC.more + '<span>More</span></button>';
   }
